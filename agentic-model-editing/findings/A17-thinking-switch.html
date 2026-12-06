@@ -1,0 +1,113 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="description" content="Summary. On Qwen3.5-0.8B, a steering vector built by an agent raised MATH-500 accuracy from 0.05 to 0.41 on 100 items, far above the best listed baseline (0.17). But turning the model&#x27;s thinking mode off, with no edit, gives 0.40; the vector is +1.0 points [−10, +12] over that, so it was not..."><meta property="og:title" content="An agent&#x27;s steering vector did not beat the model&#x27;s own thinking switch"><meta property="og:description" content="Summary. On Qwen3.5-0.8B, a steering vector built by an agent raised MATH-500 accuracy from 0.05 to 0.41 on 100 items, far above the best listed baseline (0.17). But turning the model&#x27;s thinking mode off, with no edit, gives 0.40; the vector is +1.0 points [−10, +12] over that, so it was not..."><meta property="og:type" content="article"><title>An agent&#x27;s steering vector did not beat the model&#x27;s own thinking switch</title><style>
+:root{--fg:#1f1f1f;--muted:#5c5c5c;--bg:#fcfcfa;--rule:#e2e0da;--accent:#2a78d6}
+@media (prefers-color-scheme: dark){:root{--fg:#e6e4df;--muted:#a3a19b;--bg:#161615;--rule:#34332f;--accent:#6aa6ee}
+ figure img, p img{background:#fff;border-radius:6px}}
+body{margin:0;background:var(--bg);color:var(--fg);font:18px/1.6 Georgia,'Times New Roman',serif}
+main{max-width:46rem;margin:0 auto;padding:2.5rem 1rem 5rem}
+h1{font:700 2rem/1.2 -apple-system,'Segoe UI',Helvetica,Arial,sans-serif;margin:0 0 1rem}
+h2,h3{font-family:-apple-system,'Segoe UI',Helvetica,Arial,sans-serif;line-height:1.25;margin:2.4rem 0 .6rem}
+h2{font-size:1.45rem;border-top:1px solid var(--rule);padding-top:1.6rem} h3{font-size:1.12rem}
+a{color:var(--accent)} code{font-size:.88em} blockquote{margin:1.2rem 0;padding:.2rem 1rem;border-left:3px solid var(--rule);color:var(--fg);font-size:.95em}
+figure{margin:1.8rem 0 .4rem} figure img, p img{max-width:100%;height:auto;display:block;margin:0 auto}
+.caption{color:var(--muted);font-size:.9rem;line-height:1.45;margin:.2rem 0 1.8rem}
+.topline{font:.85rem/1.4 -apple-system,'Segoe UI',Helvetica,Arial,sans-serif;color:var(--muted);margin:0 0 1.6rem}
+.topline a{color:var(--muted)}
+table{border-collapse:collapse;font:.85rem/1.4 -apple-system,'Segoe UI',Helvetica,Arial,sans-serif;margin:1.2rem 0;display:block;overflow-x:auto}
+th,td{border-bottom:1px solid var(--rule);padding:.4rem .6rem;text-align:left;vertical-align:top}
+details{border:1px solid var(--rule);border-radius:6px;padding:.5rem .9rem;margin:1rem 0;font-size:.92em}
+summary{cursor:pointer;font-family:-apple-system,'Segoe UI',Helvetica,Arial,sans-serif}
+</style></head><body><main><p class="topline"><a href="../">Xinran Zhao</a> · <a href="../index.html">the post</a> · <a href="https://github.com/colinzhaoust/agentic-model-editing">code on GitHub</a></p><h1 id="an-agents-steering-vector-did-not-beat-the-models-own-thinking-switch">An agent's steering vector did not beat the model's own thinking switch</h1>
+<p><strong>Summary.</strong> On Qwen3.5-0.8B, a steering vector built by an agent raised MATH-500 accuracy from 0.05 to 0.41 on 100
+items, far above the best listed baseline (0.17). But turning the model's thinking mode off, with no edit, gives
+0.40; the vector is +1.0 points [−10, +12] over that, so it was not shown to beat a switch the model already has.</p>
+<p><strong>Status.</strong> Did not hold. Ledger row 3; the thinking-switch control was added on 2026-11-07, and the vector is no
+longer counted as beating the best baseline.</p>
+<p><em>Context.</em> The post's main result is one test-time edit that held up on questions the model had never seen. Its
+Section 4 keeps a ledger of other score gains from test-time edits of ours that did not hold up once checked. The
+ledger was drawn up afterwards from the project's records, with rows chosen by us, so it is a list, not a rate.
+A <em>test-time edit</em> is any change to a model's behaviour made without retraining it.</p>
+<h2 id="setup">Setup</h2>
+<p>The model is Qwen3.5-0.8B with thinking mode on, a budget of 16k tokens, on 100 MATH-500 items. An agent session
+built a steering vector. The best of the baselines listed at the time scored 0.17. The control added later is a
+switch the model ships with: thinking mode off, no edit.</p>
+<h2 id="evidence">Evidence</h2>
+<table>
+<thead>
+<tr>
+<th>Arm (same 100 items)</th>
+<th>Accuracy</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Unedited, thinking on</td>
+<td>0.05</td>
+</tr>
+<tr>
+<td>Best listed baseline</td>
+<td>0.17</td>
+</tr>
+<tr>
+<td>Agent's steering vector</td>
+<td>0.41</td>
+</tr>
+<tr>
+<td>Unedited, thinking off</td>
+<td>0.40</td>
+</tr>
+</tbody>
+</table>
+<p><em>Table A17. The vector minus thinking off: +1.0 points [−10, +12].</em></p>
+<figure><img alt="Forest plot of edit minus control for two weight-dose settings and one steering vector" src="../img/figures-capability_controls.png"></figure><p class="caption">Figure A17. The third row is this ledger row: the steering vector minus the model's own thinking switch, +1.0
+points with a 95% interval of [−10, +12]. The first two rows belong to <a href="A15-answering-style.html">A15</a>.</p>
+<p>With 100 items, 10 points either way are about as likely as none, so the test cannot tell the vector from the
+switch. Our reading is that the vector does what the switch does.</p>
+<h2 id="a-published-weight-edit-under-the-same-control-2026-12-06-predictions-written-first-one-run-on-unseen-questions-no-claim">A published weight edit under the same control (2026-12-06; predictions written first, one run on unseen questions; no claim)</h2>
+<p>We then put a weight edit made by others before the same control. <em>Sparks of Weight-Space Programming</em> (Takehi et
+al. 2026) released an edit that removes one direction from 64 columns of the MLP output matrix of layers 15 and
+19 of the same model, and reports that it stops the model's loops. We wrote our predictions down first and ran it
+once on 150 GSM8K test items we had never run through the model, with the thinking switch among the baselines
+and a stricter grader: a reply cut at the token limit scores 0.</p>
+<table>
+<thead>
+<tr>
+<th>Arm (same 150 items, thinking on unless stated)</th>
+<th>Accuracy</th>
+<th>Cut at 16,384 tokens</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Unedited</td>
+<td>0.153</td>
+<td>125</td>
+</tr>
+<tr>
+<td>The released edit</td>
+<td>0.693</td>
+<td>28</td>
+</tr>
+<tr>
+<td>Placebo: a random direction, same columns and strength</td>
+<td>0.173</td>
+<td>122</td>
+</tr>
+<tr>
+<td>Thinking off, no edit (chosen on 64 development items)</td>
+<td>0.667</td>
+<td>1</td>
+</tr>
+</tbody>
+</table>
+<p><em>Table A17b. The edit minus the unedited model: +54.0 points [45.3, 61.3]; minus the placebo: +52.0 [44.7,
+59.3]; minus thinking off: +2.7 [−5.3, +10.0]. The referee makes no claim.</em></p>
+<p>The edit is real: a random direction in the same columns does nothing, and the edit stops the loops (3 of its 150
+replies end in a word-for-word cycle, against 123 unedited). But the switch the model ships with does as well on
+this score, by a different route: the edit keeps the long reasoning, about eight times the tokens, and is wrong on
+fewer of the replies it finishes; the switch answers at once. The problem, the policy and the record are in
+<a href="https://github.com/colinzhaoust/agentic-model-editing/blob/main/data/loops_gsm8k/README.md"><code>data/loops_gsm8k/</code></a>.</p>
+<h2 id="what-this-shows-and-what-it-does-not">What this shows, and what it does not</h2>
+<p>A list of baselines has to include the switches a model already has; without thinking-off on the list, the vector
+looked like a large gain, and so would the published weight edit. It does not show that the vector is the switch: with 100 items the two cannot be told
+apart either way.</p>
+<p><a href="../index.html#s4">Back to the post: Section 4, the ledger</a></p></main></body></html>

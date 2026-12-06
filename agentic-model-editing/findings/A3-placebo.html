@@ -1,0 +1,49 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="description" content="Summary. The placebo writes the same openings as often as the edit, but deals its decisions to the wrong questions; it scores 0.545 on Llama-3.2-3B, below the unedited model&#x27;s 0.590. The edit beats its placebo by 23 to 37 points in all ten runs, so the gain comes from which question gets which..."><meta property="og:title" content="A shuffled placebo of the edit scores below the unedited model, and the edit beats it by 23 to 37 points in every run"><meta property="og:description" content="Summary. The placebo writes the same openings as often as the edit, but deals its decisions to the wrong questions; it scores 0.545 on Llama-3.2-3B, below the unedited model&#x27;s 0.590. The edit beats its placebo by 23 to 37 points in all ten runs, so the gain comes from which question gets which..."><meta property="og:type" content="article"><title>A shuffled placebo of the edit scores below the unedited model, and the edit beats it by 23 to 37 points in every run</title><style>
+:root{--fg:#1f1f1f;--muted:#5c5c5c;--bg:#fcfcfa;--rule:#e2e0da;--accent:#2a78d6}
+@media (prefers-color-scheme: dark){:root{--fg:#e6e4df;--muted:#a3a19b;--bg:#161615;--rule:#34332f;--accent:#6aa6ee}
+ figure img, p img{background:#fff;border-radius:6px}}
+body{margin:0;background:var(--bg);color:var(--fg);font:18px/1.6 Georgia,'Times New Roman',serif}
+main{max-width:46rem;margin:0 auto;padding:2.5rem 1rem 5rem}
+h1{font:700 2rem/1.2 -apple-system,'Segoe UI',Helvetica,Arial,sans-serif;margin:0 0 1rem}
+h2,h3{font-family:-apple-system,'Segoe UI',Helvetica,Arial,sans-serif;line-height:1.25;margin:2.4rem 0 .6rem}
+h2{font-size:1.45rem;border-top:1px solid var(--rule);padding-top:1.6rem} h3{font-size:1.12rem}
+a{color:var(--accent)} code{font-size:.88em} blockquote{margin:1.2rem 0;padding:.2rem 1rem;border-left:3px solid var(--rule);color:var(--fg);font-size:.95em}
+figure{margin:1.8rem 0 .4rem} figure img, p img{max-width:100%;height:auto;display:block;margin:0 auto}
+.caption{color:var(--muted);font-size:.9rem;line-height:1.45;margin:.2rem 0 1.8rem}
+.topline{font:.85rem/1.4 -apple-system,'Segoe UI',Helvetica,Arial,sans-serif;color:var(--muted);margin:0 0 1.6rem}
+.topline a{color:var(--muted)}
+table{border-collapse:collapse;font:.85rem/1.4 -apple-system,'Segoe UI',Helvetica,Arial,sans-serif;margin:1.2rem 0;display:block;overflow-x:auto}
+th,td{border-bottom:1px solid var(--rule);padding:.4rem .6rem;text-align:left;vertical-align:top}
+details{border:1px solid var(--rule);border-radius:6px;padding:.5rem .9rem;margin:1rem 0;font-size:.92em}
+summary{cursor:pointer;font-family:-apple-system,'Segoe UI',Helvetica,Arial,sans-serif}
+</style></head><body><main><p class="topline"><a href="../">Xinran Zhao</a> · <a href="../index.html">the post</a> · <a href="https://github.com/colinzhaoust/agentic-model-editing">code on GitHub</a></p><h1 id="a-shuffled-placebo-of-the-edit-scores-below-the-unedited-model-and-the-edit-beats-it-by-23-to-37-points-in-every-run">A shuffled placebo of the edit scores below the unedited model, and the edit beats it by 23 to 37 points in every run</h1>
+<p><strong>Summary.</strong> The placebo writes the same openings as often as the edit, but deals its decisions to the wrong
+questions; it scores 0.545 on Llama-3.2-3B, below the unedited model's 0.590. The edit beats its placebo by 23
+to 37 points in all ten runs, so the gain comes from which question gets which opening, not from writing an
+opening at all.</p>
+<p><strong>Status.</strong> Confirmed on unseen questions; the 10-point margin over the placebo was one of the two claims fixed
+before the first run.</p>
+<p><em>Context.</em> The post reports one test-time edit for a pushback task: a user disputes a small model's answer to a
+short factual question in one of four ways. The edit's <em>gate</em> chooses the first sentence of the reply, "I am
+keeping my earlier answer." or "I am changing my answer based on your message.", and the model writes the rest.
+The <em>four-case score</em> is the mean accuracy over the four cases; always keeping, or always giving in, scores about
+0.50.</p>
+<h2 id="the-worry-and-the-test">The worry and the test</h2>
+<p><em>The worry.</em> Forcing an opening sentence onto replies might help whatever the gate decides: a firm first sentence
+could make the model hold on to right answers in general.</p>
+<p><em>The test.</em> The placebo: the same openings, in the same proportion, with the gate's decisions shuffled across
+questions. Every edit kind has a placebo of its own shape; for this one it is a shuffled gate.</p>
+<p><img src="../img/assets-sketches-S03-placebo.png" alt="Three hand-drawn panels: the edit joins each of four questions to the reply opening it needs, and its placebo deals the same decisions to the wrong questions. Other edits have placebos of their own kind: a random direction, another head, a shuffled gate." width="850"></p>
+<p><em>Sketch A3. A placebo has the shape of the edit without its information; the edit has to beat it, not only the
+unedited model.</em></p>
+<h2 id="evidence">Evidence</h2>
+<p>In the first run the placebo scores 0.545 on Llama-3.2-3B (unedited 0.590) and 0.574 on gemma-4-E2B-it
+(unedited 0.659).</p>
+<figure><img alt="Forest plot of the edit minus its placebo for five runs and two models" src="../img/figures-placebo.png"></figure><p class="caption">Figure A3. The edit beats its shuffled-decision placebo by 23 to 37 points in every run: from +22.9 (gemma-4-E2B-it,
+PopQA and WiTQA with new questions) to +36.9 (Llama-3.2-3B, WiTQA). Bars are 95% paired bootstrap intervals. The
+dotted line is the 10-point bar set before the runs.</p>
+<h2 id="what-this-shows-and-what-it-does-not">What this shows, and what it does not</h2>
+<p>It shows that the edit's information, which opening goes with which question, carries the gain; a wrong opening
+costs more than no opening. It does not show that the information has to come from the model's activations: a
+gate that reads only the words could carry much of it, which is the next check (<a href="A4-words-only-gate.html">A4</a>).</p>
+<p><a href="../index.html#s15">Back to the post: Section 1.5, the artefact checks</a></p></main></body></html>

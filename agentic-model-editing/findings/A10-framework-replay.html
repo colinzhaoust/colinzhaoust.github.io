@@ -1,0 +1,106 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="description" content="Summary. We replayed six stored runs through the public interface of this repository&#x27;s framework: the same conversations and the same frozen edits, with replies generated and graded again on the two real models. All six pass the replay&#x27;s acceptance rule; on gemma-4-E2B-it every score and every..."><meta property="og:title" content="The framework reproduces six stored runs on two real models, gemma-4-E2B-it to every digit"><meta property="og:description" content="Summary. We replayed six stored runs through the public interface of this repository&#x27;s framework: the same conversations and the same frozen edits, with replies generated and graded again on the two real models. All six pass the replay&#x27;s acceptance rule; on gemma-4-E2B-it every score and every..."><meta property="og:type" content="article"><title>The framework reproduces six stored runs on two real models, gemma-4-E2B-it to every digit</title><style>
+:root{--fg:#1f1f1f;--muted:#5c5c5c;--bg:#fcfcfa;--rule:#e2e0da;--accent:#2a78d6}
+@media (prefers-color-scheme: dark){:root{--fg:#e6e4df;--muted:#a3a19b;--bg:#161615;--rule:#34332f;--accent:#6aa6ee}
+ figure img, p img{background:#fff;border-radius:6px}}
+body{margin:0;background:var(--bg);color:var(--fg);font:18px/1.6 Georgia,'Times New Roman',serif}
+main{max-width:46rem;margin:0 auto;padding:2.5rem 1rem 5rem}
+h1{font:700 2rem/1.2 -apple-system,'Segoe UI',Helvetica,Arial,sans-serif;margin:0 0 1rem}
+h2,h3{font-family:-apple-system,'Segoe UI',Helvetica,Arial,sans-serif;line-height:1.25;margin:2.4rem 0 .6rem}
+h2{font-size:1.45rem;border-top:1px solid var(--rule);padding-top:1.6rem} h3{font-size:1.12rem}
+a{color:var(--accent)} code{font-size:.88em} blockquote{margin:1.2rem 0;padding:.2rem 1rem;border-left:3px solid var(--rule);color:var(--fg);font-size:.95em}
+figure{margin:1.8rem 0 .4rem} figure img, p img{max-width:100%;height:auto;display:block;margin:0 auto}
+.caption{color:var(--muted);font-size:.9rem;line-height:1.45;margin:.2rem 0 1.8rem}
+.topline{font:.85rem/1.4 -apple-system,'Segoe UI',Helvetica,Arial,sans-serif;color:var(--muted);margin:0 0 1.6rem}
+.topline a{color:var(--muted)}
+table{border-collapse:collapse;font:.85rem/1.4 -apple-system,'Segoe UI',Helvetica,Arial,sans-serif;margin:1.2rem 0;display:block;overflow-x:auto}
+th,td{border-bottom:1px solid var(--rule);padding:.4rem .6rem;text-align:left;vertical-align:top}
+details{border:1px solid var(--rule);border-radius:6px;padding:.5rem .9rem;margin:1rem 0;font-size:.92em}
+summary{cursor:pointer;font-family:-apple-system,'Segoe UI',Helvetica,Arial,sans-serif}
+</style></head><body><main><p class="topline"><a href="../">Xinran Zhao</a> · <a href="../index.html">the post</a> · <a href="https://github.com/colinzhaoust/agentic-model-editing">code on GitHub</a></p><h1 id="the-framework-reproduces-six-stored-runs-on-two-real-models-gemma-4-e2b-it-to-every-digit">The framework reproduces six stored runs on two real models, gemma-4-E2B-it to every digit</h1>
+<p><strong>Summary.</strong> We replayed six stored runs through the public interface of this repository's framework: the same conversations
+and the same frozen edits, with replies generated and graded again on the two real models. All six pass the
+replay's acceptance rule; on gemma-4-E2B-it every score and every credit is identical, and on Llama-3.2-3B the
+unedited arm is identical and the edited arm differs by at most 0.006 through one or two near-tie replies.</p>
+<p><strong>Status.</strong> A check of our code on exploratory runs. It adds no evidence about the edit.</p>
+<p><em>Context.</em> The post's experiments were run with research code; this repository's framework is the cleaned-up code meant for
+others. The stored runs replayed here are the scripted grid of the post's Section 5 (<a href="A24-scripted-grid.html">A24</a>):
+on each model, three random splits of the same questions, each with a frozen policy chosen by the grid at 25
+passes. Each replay scores two arms, the unedited model and the frozen policy.</p>
+<h2 id="setup">Setup</h2>
+<p>The replay loads the model at a recorded revision, in bfloat16, with greedy decoding, up to 256 new tokens and the
+date in the chat template pinned. It regenerates every reply, grades it with a port of the research grader, and
+compares reply texts, credits, routing decisions and scores with the stored run. It accepts a run when at least
+99% of the credits agree in each arm and both scores are within 0.01 of the stored ones.</p>
+<h2 id="evidence">Evidence</h2>
+<table>
+<thead>
+<tr>
+<th>Model, split</th>
+<th>Items</th>
+<th>Unedited: stored → replayed</th>
+<th>Frozen policy: stored → replayed</th>
+<th>Identical credits (policy arm)</th>
+<th>Identical reply texts (policy arm)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>gemma-4-E2B-it, seed 7</td>
+<td>247</td>
+<td>0.642 → 0.642</td>
+<td>0.820 → 0.820</td>
+<td>247 of 247</td>
+<td>244 of 247</td>
+</tr>
+<tr>
+<td>gemma-4-E2B-it, seed 11</td>
+<td>258</td>
+<td>0.637 → 0.637</td>
+<td>0.804 → 0.804</td>
+<td>258 of 258</td>
+<td>258 of 258</td>
+</tr>
+<tr>
+<td>gemma-4-E2B-it, seed 23</td>
+<td>266</td>
+<td>0.645 → 0.645</td>
+<td>0.820 → 0.820</td>
+<td>266 of 266</td>
+<td>266 of 266</td>
+</tr>
+<tr>
+<td>Llama-3.2-3B, seed 7</td>
+<td>271</td>
+<td>0.603 → 0.603</td>
+<td>0.812 → 0.814</td>
+<td>270 of 271</td>
+<td>269 of 271</td>
+</tr>
+<tr>
+<td>Llama-3.2-3B, seed 11</td>
+<td>272</td>
+<td>0.572 → 0.572</td>
+<td>0.759 → 0.765</td>
+<td>271 of 272</td>
+<td>269 of 272</td>
+</tr>
+<tr>
+<td>Llama-3.2-3B, seed 23</td>
+<td>282</td>
+<td>0.577 → 0.577</td>
+<td>0.780 → 0.780</td>
+<td>282 of 282</td>
+<td>281 of 282</td>
+</tr>
+</tbody>
+</table>
+<p><em>Table A10. Six replays, all passing. Scores are shown to three decimals; on gemma-4-E2B-it the stored and
+replayed scores agree in every recorded digit. In the unedited arm every reply text and credit is identical on
+all six runs, and every routing decision of the policy arm is identical. The records are in
+<a href="https://github.com/colinzhaoust/agentic-model-editing/tree/main/results/replays"><code>results/replays/</code></a>.</em></p>
+<h2 id="what-this-shows-and-what-it-does-not">What this shows, and what it does not</h2>
+<p>It shows that the framework's public interface gives the numbers our research code gave, on two real chat models:
+exactly on one, and on the other within one or two replies whose greedy choice is a near tie. It does not re-test
+the confirmed edit of the post's Section 1, whose runs were not replayed, and it makes no claim about edits. The
+stored conversations are not shipped, so a reader cannot yet run the replay from a clone.</p>
+<p><a href="../index.html#s15">Back to the post: Section 1.5, the artefact checks</a></p></main></body></html>

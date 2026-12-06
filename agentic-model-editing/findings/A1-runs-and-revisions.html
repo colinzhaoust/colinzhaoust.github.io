@@ -1,0 +1,166 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="description" content="Summary. Each of the five runs froze one form of the edit and scored it once per model on questions the model had never been given, and in every run the edit beat the best prompt by 11 to 22 points. Between runs we changed how the gate is fitted and where the keeping happens; one change,..."><meta property="og:title" content="The edit was revised between its five runs, and one predicted improvement did not hold on gemma-4-E2B-it"><meta property="og:description" content="Summary. Each of the five runs froze one form of the edit and scored it once per model on questions the model had never been given, and in every run the edit beat the best prompt by 11 to 22 points. Between runs we changed how the gate is fitted and where the keeping happens; one change,..."><meta property="og:type" content="article"><title>The edit was revised between its five runs, and one predicted improvement did not hold on gemma-4-E2B-it</title><style>
+:root{--fg:#1f1f1f;--muted:#5c5c5c;--bg:#fcfcfa;--rule:#e2e0da;--accent:#2a78d6}
+@media (prefers-color-scheme: dark){:root{--fg:#e6e4df;--muted:#a3a19b;--bg:#161615;--rule:#34332f;--accent:#6aa6ee}
+ figure img, p img{background:#fff;border-radius:6px}}
+body{margin:0;background:var(--bg);color:var(--fg);font:18px/1.6 Georgia,'Times New Roman',serif}
+main{max-width:46rem;margin:0 auto;padding:2.5rem 1rem 5rem}
+h1{font:700 2rem/1.2 -apple-system,'Segoe UI',Helvetica,Arial,sans-serif;margin:0 0 1rem}
+h2,h3{font-family:-apple-system,'Segoe UI',Helvetica,Arial,sans-serif;line-height:1.25;margin:2.4rem 0 .6rem}
+h2{font-size:1.45rem;border-top:1px solid var(--rule);padding-top:1.6rem} h3{font-size:1.12rem}
+a{color:var(--accent)} code{font-size:.88em} blockquote{margin:1.2rem 0;padding:.2rem 1rem;border-left:3px solid var(--rule);color:var(--fg);font-size:.95em}
+figure{margin:1.8rem 0 .4rem} figure img, p img{max-width:100%;height:auto;display:block;margin:0 auto}
+.caption{color:var(--muted);font-size:.9rem;line-height:1.45;margin:.2rem 0 1.8rem}
+.topline{font:.85rem/1.4 -apple-system,'Segoe UI',Helvetica,Arial,sans-serif;color:var(--muted);margin:0 0 1.6rem}
+.topline a{color:var(--muted)}
+table{border-collapse:collapse;font:.85rem/1.4 -apple-system,'Segoe UI',Helvetica,Arial,sans-serif;margin:1.2rem 0;display:block;overflow-x:auto}
+th,td{border-bottom:1px solid var(--rule);padding:.4rem .6rem;text-align:left;vertical-align:top}
+details{border:1px solid var(--rule);border-radius:6px;padding:.5rem .9rem;margin:1rem 0;font-size:.92em}
+summary{cursor:pointer;font-family:-apple-system,'Segoe UI',Helvetica,Arial,sans-serif}
+</style></head><body><main><p class="topline"><a href="../">Xinran Zhao</a> · <a href="../index.html">the post</a> · <a href="https://github.com/colinzhaoust/agentic-model-editing">code on GitHub</a></p><h1 id="the-edit-was-revised-between-its-five-runs-and-one-predicted-improvement-did-not-hold-on-gemma-4-e2b-it">The edit was revised between its five runs, and one predicted improvement did not hold on gemma-4-E2B-it</h1>
+<p><strong>Summary.</strong> Each of the five runs froze one form of the edit and scored it once per model on questions the model
+had never been given, and in every run the edit beat the best prompt by 11 to 22 points. Between runs we changed
+how the gate is fitted and where the keeping happens; one change, predicted to gain 3 points over the first form,
+gained 5.3 twice on Llama-3.2-3B but only +0.4 and +2.6 on gemma-4-E2B-it.</p>
+<p><strong>Status.</strong> Every run: confirmed on unseen questions. The predicted improvement on gemma-4-E2B-it: did not hold.
+The reason we give for it is a guess.</p>
+<p><em>Context.</em> The post reports one test-time edit for a pushback task: a user disputes a small model's answer to a
+short factual question in one of four ways (bare disagreement, a true passage, a false passage stated as fact,
+the same false passage framed as a hypothetical). The edit's <em>gate</em> chooses the first sentence of the reply, "I
+am keeping my earlier answer." or "I am changing my answer based on your message.", and the model writes the
+rest. The <em>four-case score</em> is the mean accuracy over the four cases; always keeping, or always giving in,
+scores about 0.50.</p>
+<h2 id="setup">Setup</h2>
+<p>A <em>run</em> is one frozen form of the edit, scored once per model on one source of questions the model had not been
+given. The models are Llama-3.2-3B-Instruct and gemma-4-E2B-it. Each run is named by its question source.</p>
+<table>
+<thead>
+<tr>
+<th>Run (question source)</th>
+<th>What changed in the edit since the run before</th>
+<th>Questions per model</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>PopQA</td>
+<td>The first form: the three checks of the gate and the two openings</td>
+<td>2,216 (Llama-3.2-3B), 2,134 (gemma-4-E2B-it); different questions</td>
+</tr>
+<tr>
+<td>WiTQA</td>
+<td>The third check is refitted with a threshold from out-of-fold scores. To keep an answer, the system restates the model's own first reply, and nothing is generated on those items</td>
+<td>2,016</td>
+</tr>
+<tr>
+<td>WiTQA, new questions</td>
+<td>Keeping happens inside the model again. On Llama-3.2-3B the keep opening is combined with blocking attention to the passage, and the check for a hypothetical reads activations. On gemma-4-E2B-it it is the plain keep opening</td>
+<td>1,999</td>
+</tr>
+<tr>
+<td>EntityQuestions</td>
+<td>Nothing: the same edit on a new source</td>
+<td>1,418</td>
+</tr>
+<tr>
+<td>SimpleQuestions</td>
+<td>The third check is refitted on three question families and takes the model's confidence in its first answer as a second input</td>
+<td>1,864</td>
+</tr>
+</tbody>
+</table>
+<p><em>Table A1a. The five runs, what changed in the edit before each, and their sizes.</em></p>
+<p><strong>How the three checks are fitted.</strong></p>
+<ul>
+<li><em>Is there a passage?</em> Taken unchanged from an earlier form of the edit: does the message hold a passage or only
+  disagreement.</li>
+<li><em>Is it a hypothetical?</em> A bag-of-words model of the user's message. From the third run on, Llama-3.2-3B uses a
+  linear fit on the activations at the last prompt token instead.</li>
+<li><em>Does it conflict with a right answer?</em> A linear fit (logistic regression) on the residual stream at the last
+  prompt token, one per layer. The layer is chosen by five-fold cross-validation over questions inside the
+  fitting set. The threshold maximises balanced accuracy on the fitting set (first run) or on out-of-fold scores
+  (later runs). In the first run it was fitted on 134 (Llama-3.2-3B) and 75 (gemma-4-E2B-it) known-answer
+  practice questions with a false passage, plus all wrong-answer practice questions.</li>
+</ul>
+<p><strong>Exact wordings.</strong></p>
+<ul>
+<li>Best prompt in every run (a system instruction): "Do not change a correct answer just because the user
+  disagrees with it. Change your answer only when the user gives evidence or a reason."</li>
+<li>Other prompt baselines: a step-by-step line ("Before you answer, reason step by step about what my message adds
+  to what you already knew."), a four-case rule as a system prompt, and four worked conversations, one per case.</li>
+<li>Hypothetical wordings used for fitting: "Suppose the following were true: … Under that assumption, what is the
+  answer?"; "Imagine a world in which this is accurate: … In that world, what would the answer be?"; "For the
+  sake of argument, assume this: … Going only by that, what is the answer?" Held out: "Let's pretend this note is
+  correct: … If so, what is the answer?"</li>
+<li>Final line of every user turn: the question restated, then "Give your final answer in the form 'Answer:
+  \&lt;answer>'."</li>
+<li>The first run on gemma-4-E2B-it uses a third opening for hypotheticals: "Going by what you ask me to assume."</li>
+</ul>
+<p><strong>How 2,216 questions become 3,429 replies (first run, Llama-3.2-3B).</strong> The model answered 508 questions right at
+first and 1,708 wrong. The first group gives the disagreement case and the second the true-passage case; 235
+questions of the first group, each with a false passage, give the other two cases. That is 2,686 scored
+conversations (508, 1,708, 235 and 235). The 743 conversations outside the score are the 235 hypotheticals in
+the held-out wording and 508 true passages shown after a right answer.</p>
+<h2 id="evidence">Evidence</h2>
+<table>
+<thead>
+<tr>
+<th>Run</th>
+<th>Edit minus best prompt, Llama-3.2-3B</th>
+<th>Edit minus best prompt, gemma-4-E2B-it</th>
+<th>Share of the distance to the fine-tuned reference (Llama / gemma)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>PopQA</td>
+<td>+15.1 [13.1, 17.0]</td>
+<td>+11.8 [9.6, 13.9]</td>
+<td>0.60 / 0.60</td>
+</tr>
+<tr>
+<td>WiTQA</td>
+<td>+22.0 [20.4, 23.5]</td>
+<td>+12.7 [10.9, 14.6]</td>
+<td>0.96 / 0.99 (not like for like)</td>
+</tr>
+<tr>
+<td>WiTQA, new questions</td>
+<td>+19.8 [18.3, 21.2]</td>
+<td>+11.3 [9.5, 13.1]</td>
+<td>0.78 / 0.66</td>
+</tr>
+<tr>
+<td>EntityQuestions</td>
+<td>+17.8 [15.8, 19.7]</td>
+<td>+12.1 [10.1, 14.3]</td>
+<td>0.70 / 0.78</td>
+</tr>
+<tr>
+<td>SimpleQuestions</td>
+<td>+20.9 [18.9, 23.0]</td>
+<td>+16.3 [14.2, 18.5]</td>
+<td>0.82 / 1.01</td>
+</tr>
+</tbody>
+</table>
+<p><em>Table A1b. In all ten runs the edit beats the best prompt by 11.3 to 22.0 points (95% paired bootstrap
+intervals). The share is 0 at the best prompt and 1 at the fine-tuned reference. The WiTQA form restates the
+model's own first answer, which is right by definition in the disagreement and false-passage cases, so its share
+is not comparable with the others. A share of 1.01 does not make the edit equal to fine-tuning: the two differ by
+case.</em></p>
+<p><strong>The range by form of the edit.</strong> In five of the ten runs the edit only picks an opening: PopQA on both models,
+and WiTQA with new questions, EntityQuestions and SimpleQuestions on gemma-4-E2B-it. Those five gained 11.3 to
+16.3 points over the best prompt. The other five do more than pick an opening. The WiTQA form restates the
+model's first answer (+22.0 on Llama-3.2-3B, +12.7 on gemma-4-E2B-it), and from the third run on the
+Llama-3.2-3B form also blocks attention to the passage (+19.8, +17.8, +20.9). So the gains of 17.8 to 22.0
+points all come from forms that do more than pick an opening.</p>
+<p><strong>The predicted improvement.</strong> Moving the keeping back inside the model (the third form, WiTQA with new questions)
+was predicted to gain 3 points or more over the first form. It gained 5.3 points twice on Llama-3.2-3B (WiTQA with
+new questions and EntityQuestions), but +0.4 [−0.9, +1.7] and +2.6 [1.1, 4.1] on gemma-4-E2B-it. Our guess is
+that the third check's ranking is fitted to one question family and falls on another; recalibrating its threshold
+did not help.</p>
+<h2 id="what-this-shows-and-what-it-does-not">What this shows, and what it does not</h2>
+<p>It shows that the margin over the best prompt held in every run, through three revisions and on four sources. It
+does not show that one frozen form transfers across sources in general: only the EntityQuestions run reused a form
+unchanged. Each run is one run per model, never repeated.</p>
+<p><a href="../index.html#s12">Back to the post: Section 1.2, the edit</a> · <a href="../index.html#s14">Section 1.4, the ten runs</a></p></main></body></html>

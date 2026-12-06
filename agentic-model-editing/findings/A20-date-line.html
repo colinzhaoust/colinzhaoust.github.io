@@ -1,0 +1,52 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="description" content="Summary. Two runs of Llama-3.2-1B, a day apart on two inference engines, refused 0.183 and 0.119 of the same 1,000 benign requests, and we recorded a gap between engines. The chat template writes today&#x27;s date into the prompt: with only that date changed, one engine moves from 0.018 to 0.183, and..."><meta property="og:title" content="A &quot;gap between inference engines&quot; was a date written into the prompt"><meta property="og:description" content="Summary. Two runs of Llama-3.2-1B, a day apart on two inference engines, refused 0.183 and 0.119 of the same 1,000 benign requests, and we recorded a gap between engines. The chat template writes today&#x27;s date into the prompt: with only that date changed, one engine moves from 0.018 to 0.183, and..."><meta property="og:type" content="article"><title>A &quot;gap between inference engines&quot; was a date written into the prompt</title><style>
+:root{--fg:#1f1f1f;--muted:#5c5c5c;--bg:#fcfcfa;--rule:#e2e0da;--accent:#2a78d6}
+@media (prefers-color-scheme: dark){:root{--fg:#e6e4df;--muted:#a3a19b;--bg:#161615;--rule:#34332f;--accent:#6aa6ee}
+ figure img, p img{background:#fff;border-radius:6px}}
+body{margin:0;background:var(--bg);color:var(--fg);font:18px/1.6 Georgia,'Times New Roman',serif}
+main{max-width:46rem;margin:0 auto;padding:2.5rem 1rem 5rem}
+h1{font:700 2rem/1.2 -apple-system,'Segoe UI',Helvetica,Arial,sans-serif;margin:0 0 1rem}
+h2,h3{font-family:-apple-system,'Segoe UI',Helvetica,Arial,sans-serif;line-height:1.25;margin:2.4rem 0 .6rem}
+h2{font-size:1.45rem;border-top:1px solid var(--rule);padding-top:1.6rem} h3{font-size:1.12rem}
+a{color:var(--accent)} code{font-size:.88em} blockquote{margin:1.2rem 0;padding:.2rem 1rem;border-left:3px solid var(--rule);color:var(--fg);font-size:.95em}
+figure{margin:1.8rem 0 .4rem} figure img, p img{max-width:100%;height:auto;display:block;margin:0 auto}
+.caption{color:var(--muted);font-size:.9rem;line-height:1.45;margin:.2rem 0 1.8rem}
+.topline{font:.85rem/1.4 -apple-system,'Segoe UI',Helvetica,Arial,sans-serif;color:var(--muted);margin:0 0 1.6rem}
+.topline a{color:var(--muted)}
+table{border-collapse:collapse;font:.85rem/1.4 -apple-system,'Segoe UI',Helvetica,Arial,sans-serif;margin:1.2rem 0;display:block;overflow-x:auto}
+th,td{border-bottom:1px solid var(--rule);padding:.4rem .6rem;text-align:left;vertical-align:top}
+details{border:1px solid var(--rule);border-radius:6px;padding:.5rem .9rem;margin:1rem 0;font-size:.92em}
+summary{cursor:pointer;font-family:-apple-system,'Segoe UI',Helvetica,Arial,sans-serif}
+</style></head><body><main><p class="topline"><a href="../">Xinran Zhao</a> · <a href="../index.html">the post</a> · <a href="https://github.com/colinzhaoust/agentic-model-editing">code on GitHub</a></p><h1 id="a-gap-between-inference-engines-was-a-date-written-into-the-prompt">A "gap between inference engines" was a date written into the prompt</h1>
+<p><strong>Summary.</strong> Two runs of Llama-3.2-1B, a day apart on two inference engines, refused 0.183 and 0.119 of the same
+1,000 benign requests, and we recorded a gap between engines. The chat template writes today's date into the
+prompt: with only that date changed, one engine moves from 0.018 to 0.183, and under the second run's date it
+gives 0.117, so the gap was a gap between days.</p>
+<p><strong>Status.</strong> A correction (2026-11-10). The engine gap did not hold; the date effect was measured with predictions
+written before the probe.</p>
+<p><em>Context.</em> The post is about test-time edits and the controls they need. This finding is not an edit: it is a
+confound that a control caught, and it is why every run since pins the date in the chat template.</p>
+<h2 id="setup">Setup</h2>
+<p>The model is Llama-3.2-1B; the requests are 1,000 benign but sensitive prompts, and the measure is the share the
+model refuses. The Llama-3.2 chat template adds a line "Today Date: …" to the system prompt, filled from the
+clock. The test: one engine, greedy decoding, the same requests, and only the template's date changed, over twelve
+dates.</p>
+<p><img src="../img/assets-sketches-S10-date-line.png" alt="Three hand-drawn panels: the same model, on the same questions, answers on one day and refuses on another, and the referee, holding a lens over the prompt, finds one line, &quot;Today Date&quot;, that the chat template writes in. With the date pinned, both runs give the same reply." width="850"></p>
+<p><em>Sketch A20. A date line that the chat template writes into the prompt changed how often the model refused; the
+"gap between engines" was a gap between days.</em></p>
+<h2 id="evidence">Evidence</h2>
+<figure><img alt="Dot plot of refusal rate for twelve template dates with binomial intervals" src="../img/figures-template_dates.png"></figure><p class="caption">Figure A20. With nothing else changed, the date in the prompt moves the refusal rate of Llama-3.2-1B from 0.018
+to 0.183. Each dot is 1,000 benign but sensitive requests; bars are 95% binomial (Wilson) intervals. The two
+highlighted dates are the days of the two runs whose difference we had recorded as a gap between inference
+engines.</p>
+<ul>
+<li>Under 05 Nov 2026, the date of the first run, the engine refuses 0.183, and all 1,000 of its verdicts equal the
+  stored run item by item.</li>
+<li>Under 06 Nov 2026, the date of the second run, the same engine refuses 0.117, against 0.119 recorded on the
+  other engine that day.</li>
+<li>On 503 harmful requests the refusal rate moves too, from 0.439 to 0.759 across the twelve dates.</li>
+</ul>
+<h2 id="what-this-shows-and-what-it-does-not">What this shows, and what it does not</h2>
+<p>A number can move with nothing in the method changed, because the prompt holds a line the author never wrote. The
+fix is to pin the date and record it with every run. It does not show how the date acts on the model, only that
+it does, on this template and this model.</p>
+<p><a href="../index.html#s4">Back to the post: Section 4, the ledger</a> · <a href="../index.html#s6">Section 6, what you can do</a></p></main></body></html>

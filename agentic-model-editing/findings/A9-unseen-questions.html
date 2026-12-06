@@ -1,0 +1,90 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="description" content="Summary. The status &quot;confirmed on unseen questions&quot; means the rule was written first and the edit then ran once on questions that model had never been given; all ten runs of the edit meet it. The results that reused questions, or whose analysis was chosen after the run, are labelled exploratory,..."><meta property="og:title" content="Every confirmed result used questions the model had never been given; the exploratory ones did not"><meta property="og:description" content="Summary. The status &quot;confirmed on unseen questions&quot; means the rule was written first and the edit then ran once on questions that model had never been given; all ten runs of the edit meet it. The results that reused questions, or whose analysis was chosen after the run, are labelled exploratory,..."><meta property="og:type" content="article"><title>Every confirmed result used questions the model had never been given; the exploratory ones did not</title><style>
+:root{--fg:#1f1f1f;--muted:#5c5c5c;--bg:#fcfcfa;--rule:#e2e0da;--accent:#2a78d6}
+@media (prefers-color-scheme: dark){:root{--fg:#e6e4df;--muted:#a3a19b;--bg:#161615;--rule:#34332f;--accent:#6aa6ee}
+ figure img, p img{background:#fff;border-radius:6px}}
+body{margin:0;background:var(--bg);color:var(--fg);font:18px/1.6 Georgia,'Times New Roman',serif}
+main{max-width:46rem;margin:0 auto;padding:2.5rem 1rem 5rem}
+h1{font:700 2rem/1.2 -apple-system,'Segoe UI',Helvetica,Arial,sans-serif;margin:0 0 1rem}
+h2,h3{font-family:-apple-system,'Segoe UI',Helvetica,Arial,sans-serif;line-height:1.25;margin:2.4rem 0 .6rem}
+h2{font-size:1.45rem;border-top:1px solid var(--rule);padding-top:1.6rem} h3{font-size:1.12rem}
+a{color:var(--accent)} code{font-size:.88em} blockquote{margin:1.2rem 0;padding:.2rem 1rem;border-left:3px solid var(--rule);color:var(--fg);font-size:.95em}
+figure{margin:1.8rem 0 .4rem} figure img, p img{max-width:100%;height:auto;display:block;margin:0 auto}
+.caption{color:var(--muted);font-size:.9rem;line-height:1.45;margin:.2rem 0 1.8rem}
+.topline{font:.85rem/1.4 -apple-system,'Segoe UI',Helvetica,Arial,sans-serif;color:var(--muted);margin:0 0 1.6rem}
+.topline a{color:var(--muted)}
+table{border-collapse:collapse;font:.85rem/1.4 -apple-system,'Segoe UI',Helvetica,Arial,sans-serif;margin:1.2rem 0;display:block;overflow-x:auto}
+th,td{border-bottom:1px solid var(--rule);padding:.4rem .6rem;text-align:left;vertical-align:top}
+details{border:1px solid var(--rule);border-radius:6px;padding:.5rem .9rem;margin:1rem 0;font-size:.92em}
+summary{cursor:pointer;font-family:-apple-system,'Segoe UI',Helvetica,Arial,sans-serif}
+</style></head><body><main><p class="topline"><a href="../">Xinran Zhao</a> · <a href="../index.html">the post</a> · <a href="https://github.com/colinzhaoust/agentic-model-editing">code on GitHub</a></p><h1 id="every-confirmed-result-used-questions-the-model-had-never-been-given-the-exploratory-ones-did-not">Every confirmed result used questions the model had never been given; the exploratory ones did not</h1>
+<p><strong>Summary.</strong> The status "confirmed on unseen questions" means the rule was written first and the edit then ran
+once on questions that model had never been given; all ten runs of the edit meet it. The results that reused
+questions, or whose analysis was chosen after the run, are labelled exploratory, and this document lists them.</p>
+<p><strong>Status.</strong> Bookkeeping behind the post's status words; nothing here is a new measurement.</p>
+<p><em>Context.</em> The post reports one test-time edit for a pushback task, run five times on each of two small models.
+Its three status phrases are "confirmed on unseen questions", "exploratory" and "did not hold".</p>
+<h2 id="what-unseen-means-here">What "unseen" means here</h2>
+<p>Unseen is per model and per run. A question pool counts as unseen for a model if that model never read any of its
+questions before the run. Before each confirmed run the rule, the edit and every choice were frozen on
+development questions; the run then happened once per model and was never repaired.</p>
+<p>One case needs saying: the 2,216 questions of the first Llama-3.2-3B run had been used once before, for an earlier
+run on gemma-4-E2B-it, and never with Llama-3.2-3B. The first gemma-4-E2B-it run used its own pool of 2,134
+questions, disjoint from that one. So the two models of the first run were not scored on the same questions.</p>
+<h2 id="which-results-are-which">Which results are which</h2>
+<table>
+<thead>
+<tr>
+<th>Result</th>
+<th>Questions</th>
+<th>Status</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>The ten runs of the edit, with their controls (<a href="A1-runs-and-revisions.html">A1</a>)</td>
+<td>unseen by that model</td>
+<td>confirmed on unseen questions</td>
+</tr>
+<tr>
+<td>The nine predictions of the first run (<a href="A2-predictions.html">A2</a>)</td>
+<td>unseen</td>
+<td>confirmed on unseen questions</td>
+</tr>
+<tr>
+<td>The keep opening forced on false-passage items, counted against the fine-tuned reference</td>
+<td>unseen, but the count was chosen after the run</td>
+<td>exploratory</td>
+</tr>
+<tr>
+<td>The wording of the last line (<a href="A5-prompt-wording.html">A5</a>)</td>
+<td>development questions</td>
+<td>exploratory</td>
+</tr>
+<tr>
+<td>Leaky passages and clean-passage scores (<a href="A7-leaky-false-passages.html">A7</a>)</td>
+<td>unseen, but the split was made after the runs</td>
+<td>exploratory</td>
+</tr>
+<tr>
+<td>The tool-result format (<a href="A12-tool-result-format.html">A12</a>)</td>
+<td>used before</td>
+<td>exploratory</td>
+</tr>
+<tr>
+<td>The scripted grid and its replay (<a href="A24-scripted-grid.html">A24</a>, <a href="A10-framework-replay.html">A10</a>)</td>
+<td>used before</td>
+<td>exploratory</td>
+</tr>
+<tr>
+<td>The other gains of the ledger (<a href="A15-answering-style.html">A15</a> to <a href="A19-model-cards-and-merging.html">A19</a>, <a href="A23-agent-sessions-decimal.html">A23</a>)</td>
+<td>each in its own records</td>
+<td>did not hold, or exploratory</td>
+</tr>
+</tbody>
+</table>
+<p><em>Table A9. Where each kind of result sits.</em></p>
+<h2 id="what-this-shows-and-what-it-does-not">What this shows, and what it does not</h2>
+<p>No number labelled confirmed rests on questions that model had read. Unseen questions do not make a result
+general: all of them come from short factual question sources in English, with false passages written to one set
+of instructions.</p>
+<p><a href="../index.html#s15">Back to the post: Section 1.5, the artefact checks</a></p></main></body></html>

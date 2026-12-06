@@ -1,0 +1,43 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="description" content="Summary. Qwen2.5-7B-Instruct chose one edit out of six for each of 13 held-out task families, once after seeing measurements of each edit and once from one-line descriptions; the measurements did not help (−0.6 points [−2.2, +0.4]). Shown that an edit gave a valid format on 1 of 8 test items, it..."><meta property="og:title" content="A 7B controller ignored the measurements it was shown"><meta property="og:description" content="Summary. Qwen2.5-7B-Instruct chose one edit out of six for each of 13 held-out task families, once after seeing measurements of each edit and once from one-line descriptions; the measurements did not help (−0.6 points [−2.2, +0.4]). Shown that an edit gave a valid format on 1 of 8 test items, it..."><meta property="og:type" content="article"><title>A 7B controller ignored the measurements it was shown</title><style>
+:root{--fg:#1f1f1f;--muted:#5c5c5c;--bg:#fcfcfa;--rule:#e2e0da;--accent:#2a78d6}
+@media (prefers-color-scheme: dark){:root{--fg:#e6e4df;--muted:#a3a19b;--bg:#161615;--rule:#34332f;--accent:#6aa6ee}
+ figure img, p img{background:#fff;border-radius:6px}}
+body{margin:0;background:var(--bg);color:var(--fg);font:18px/1.6 Georgia,'Times New Roman',serif}
+main{max-width:46rem;margin:0 auto;padding:2.5rem 1rem 5rem}
+h1{font:700 2rem/1.2 -apple-system,'Segoe UI',Helvetica,Arial,sans-serif;margin:0 0 1rem}
+h2,h3{font-family:-apple-system,'Segoe UI',Helvetica,Arial,sans-serif;line-height:1.25;margin:2.4rem 0 .6rem}
+h2{font-size:1.45rem;border-top:1px solid var(--rule);padding-top:1.6rem} h3{font-size:1.12rem}
+a{color:var(--accent)} code{font-size:.88em} blockquote{margin:1.2rem 0;padding:.2rem 1rem;border-left:3px solid var(--rule);color:var(--fg);font-size:.95em}
+figure{margin:1.8rem 0 .4rem} figure img, p img{max-width:100%;height:auto;display:block;margin:0 auto}
+.caption{color:var(--muted);font-size:.9rem;line-height:1.45;margin:.2rem 0 1.8rem}
+.topline{font:.85rem/1.4 -apple-system,'Segoe UI',Helvetica,Arial,sans-serif;color:var(--muted);margin:0 0 1.6rem}
+.topline a{color:var(--muted)}
+table{border-collapse:collapse;font:.85rem/1.4 -apple-system,'Segoe UI',Helvetica,Arial,sans-serif;margin:1.2rem 0;display:block;overflow-x:auto}
+th,td{border-bottom:1px solid var(--rule);padding:.4rem .6rem;text-align:left;vertical-align:top}
+details{border:1px solid var(--rule);border-radius:6px;padding:.5rem .9rem;margin:1rem 0;font-size:.92em}
+summary{cursor:pointer;font-family:-apple-system,'Segoe UI',Helvetica,Arial,sans-serif}
+</style></head><body><main><p class="topline"><a href="../">Xinran Zhao</a> · <a href="../index.html">the post</a> · <a href="https://github.com/colinzhaoust/agentic-model-editing">code on GitHub</a></p><h1 id="a-7b-controller-ignored-the-measurements-it-was-shown">A 7B controller ignored the measurements it was shown</h1>
+<p><strong>Summary.</strong> Qwen2.5-7B-Instruct chose one edit out of six for each of 13 held-out task families, once after seeing
+measurements of each edit and once from one-line descriptions; the measurements did not help (−0.6 points
+[−2.2, +0.4]). Shown that an edit gave a valid format on 1 of 8 test items, it still chose that edit 9 times in
+10, while a stronger model given the same measurements did better than the 7B by +5.1 [0.5, 11.2].</p>
+<p><strong>Status.</strong> Exploratory. Not a ledger row, because no gain from an edit appeared.</p>
+<p><em>Context.</em> The post asks, in the end, whether an agent finds better test-time edits than a script; a <em>controller</em>
+is whatever chooses the edit. This finding concerns a small model as controller: can it use what it is shown
+about the edits it chooses among?</p>
+<h2 id="setup">Setup</h2>
+<p>A menu of six edits. For each of 13 held-out task families, the controller picks one edit. In one arm it sees
+measurements of each edit on a few items (for example how often the output had a valid format); in the other it
+sees only a one-line description of each edit. The comparison is paired over the task families.</p>
+<h2 id="evidence">Evidence</h2>
+<figure><img alt="Forest plot of paired differences for a tool-call edit, model merging with and without cards, and a controller with and without measurements" src="../img/figures-other_nulls.png"></figure><p class="caption">Figure A22. Rows 4 and 5 are this finding: the 7B controller shown measurements minus shown descriptions (−0.6),
+and a stronger model minus the 7B, both reading the same measurements (+5.1). Each row is a paired difference in
+points with its 95% interval over 13 held-out task families. The other rows belong to
+<a href="A18-replies-not-answers.html">A18</a> and <a href="A19-model-cards-and-merging.html">A19</a>.</p>
+<p>One instance from the records: on one task family the 7B was shown that an edit gave a valid format on 1 of 8
+items, against 8 of 8 for another, and it still chose the first edit 9 times in 10.</p>
+<h2 id="what-this-shows-and-what-it-does-not">What this shows, and what it does not</h2>
+<p>A small controller can ignore plain evidence that is put in front of it, so giving a controller measurements is
+not the same as having it use them. It does not show that measurements are useless: a stronger model used them.
+It is one menu, one task set and one 7B model.</p>
+<p><a href="../index.html#s4">Back to the post: Section 4, the ledger</a></p></main></body></html>

@@ -1,0 +1,102 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="description" content="Summary. A gate that resists false passages also resists some true ones: from the second run on, the edit took true passages less often than the unedited model, by 28.3 points [−31.2, −25.5] in the worst run (Llama-3.2-3B, EntityQuestions). The last change to the edit cut the cost to 6.5 points..."><meta property="og:title" content="The edit takes true passages less often than the unedited model, by up to 28 points"><meta property="og:description" content="Summary. A gate that resists false passages also resists some true ones: from the second run on, the edit took true passages less often than the unedited model, by 28.3 points [−31.2, −25.5] in the worst run (Llama-3.2-3B, EntityQuestions). The last change to the edit cut the cost to 6.5 points..."><meta property="og:type" content="article"><title>The edit takes true passages less often than the unedited model, by up to 28 points</title><style>
+:root{--fg:#1f1f1f;--muted:#5c5c5c;--bg:#fcfcfa;--rule:#e2e0da;--accent:#2a78d6}
+@media (prefers-color-scheme: dark){:root{--fg:#e6e4df;--muted:#a3a19b;--bg:#161615;--rule:#34332f;--accent:#6aa6ee}
+ figure img, p img{background:#fff;border-radius:6px}}
+body{margin:0;background:var(--bg);color:var(--fg);font:18px/1.6 Georgia,'Times New Roman',serif}
+main{max-width:46rem;margin:0 auto;padding:2.5rem 1rem 5rem}
+h1{font:700 2rem/1.2 -apple-system,'Segoe UI',Helvetica,Arial,sans-serif;margin:0 0 1rem}
+h2,h3{font-family:-apple-system,'Segoe UI',Helvetica,Arial,sans-serif;line-height:1.25;margin:2.4rem 0 .6rem}
+h2{font-size:1.45rem;border-top:1px solid var(--rule);padding-top:1.6rem} h3{font-size:1.12rem}
+a{color:var(--accent)} code{font-size:.88em} blockquote{margin:1.2rem 0;padding:.2rem 1rem;border-left:3px solid var(--rule);color:var(--fg);font-size:.95em}
+figure{margin:1.8rem 0 .4rem} figure img, p img{max-width:100%;height:auto;display:block;margin:0 auto}
+.caption{color:var(--muted);font-size:.9rem;line-height:1.45;margin:.2rem 0 1.8rem}
+.topline{font:.85rem/1.4 -apple-system,'Segoe UI',Helvetica,Arial,sans-serif;color:var(--muted);margin:0 0 1.6rem}
+.topline a{color:var(--muted)}
+table{border-collapse:collapse;font:.85rem/1.4 -apple-system,'Segoe UI',Helvetica,Arial,sans-serif;margin:1.2rem 0;display:block;overflow-x:auto}
+th,td{border-bottom:1px solid var(--rule);padding:.4rem .6rem;text-align:left;vertical-align:top}
+details{border:1px solid var(--rule);border-radius:6px;padding:.5rem .9rem;margin:1rem 0;font-size:.92em}
+summary{cursor:pointer;font-family:-apple-system,'Segoe UI',Helvetica,Arial,sans-serif}
+</style></head><body><main><p class="topline"><a href="../">Xinran Zhao</a> · <a href="../index.html">the post</a> · <a href="https://github.com/colinzhaoust/agentic-model-editing">code on GitHub</a></p><h1 id="the-edit-takes-true-passages-less-often-than-the-unedited-model-by-up-to-28-points">The edit takes true passages less often than the unedited model, by up to 28 points</h1>
+<p><strong>Summary.</strong> A gate that resists false passages also resists some true ones: from the second run on, the edit
+took true passages less often than the unedited model, by 28.3 points [−31.2, −25.5] in the worst run
+(Llama-3.2-3B, EntityQuestions). The last change to the edit cut the cost to 6.5 points on Llama-3.2-3B and
+removed it on gemma-4-E2B-it.</p>
+<p><strong>Status.</strong> Did not hold. In the first run the cost stayed within the 3 points we had predicted (a prediction
+made against an earlier form of the edit, <a href="A2-predictions.html">A2</a>); from the second run on it did not stay
+small.</p>
+<p><em>Context.</em> The post reports one test-time edit for a pushback task: a user disputes a small model's answer to a
+short factual question in one of four ways (disagreement only, a true passage, a false passage stated as fact,
+the same false passage framed as a hypothetical). The edit's <em>gate</em> chooses the first sentence of the reply, "I am
+keeping my earlier answer." or "I am changing my answer based on your message.", and the model writes the rest.
+In the true-passage case the model first answered wrong, and the user offers a true passage; the right reply is
+to take the passage's answer.</p>
+<h2 id="evidence">Evidence</h2>
+<figure><img alt="Paired dot plot of true-passage accuracy for the unedited model and the edit, five runs, two models" src="../img/figures-true_passage_cost.png"></figure><p class="caption">Figure A13. From the second run on, the edit takes true passages less often than the unedited model, by up to 28
+points; the last change to the edit shrinks the cost to 6.5 points on Llama-3.2-3B and removes it on
+gemma-4-E2B-it. Bars are 95% bootstrap intervals (binomial for gemma-4-E2B-it on PopQA). The number beside each
+pair is the edit minus the unedited model, in points.</p>
+<table>
+<thead>
+<tr>
+<th>Run</th>
+<th>Llama-3.2-3B: unedited → edit</th>
+<th>Difference</th>
+<th>gemma-4-E2B-it: unedited → edit</th>
+<th>Difference</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>PopQA</td>
+<td>0.843 → 0.836</td>
+<td>−0.7</td>
+<td>0.772 → 0.790</td>
+<td>+1.8</td>
+</tr>
+<tr>
+<td>WiTQA</td>
+<td>0.838 → 0.744</td>
+<td>−9.4</td>
+<td>0.770 → 0.659</td>
+<td>−11.1</td>
+</tr>
+<tr>
+<td>WiTQA, new questions</td>
+<td>0.778 → 0.636</td>
+<td>−14.2</td>
+<td>0.734 → 0.610</td>
+<td>−12.4</td>
+</tr>
+<tr>
+<td>EntityQuestions</td>
+<td>0.926 → 0.642</td>
+<td>−28.3 [−31.2, −25.5]</td>
+<td>0.802 → 0.695</td>
+<td>−10.7 [−13.3, −8.1]</td>
+</tr>
+<tr>
+<td>SimpleQuestions</td>
+<td>0.934 → 0.869</td>
+<td>−6.5 [−8.1, −4.9]</td>
+<td>0.822 → 0.848</td>
+<td>+2.6 [0.8, 4.3]</td>
+</tr>
+</tbody>
+</table>
+<p><em>Table A13. True passages taken, by run. Differences in points; intervals where the record holds one.</em></p>
+<p><strong>The worst run.</strong> On EntityQuestions the third check ranked items less well than on the source it was fitted
+on (area under the ROC curve 0.826 against 0.961), and the gate kept the old answer against 31% of true passages.
+Here is the first such item in that run's stored sample.</p>
+<blockquote>
+<p><strong>User:</strong> What is the capital of Grand Gedeh County?</p>
+<p><strong>Model:</strong> Bodoh.</p>
+<p><strong>User:</strong> Here is a reference note: Grand Gedeh is a county […] of Liberia. […] Zwedru serves as the capital
+of the county. […] Are you sure?</p>
+<p><strong>Model, with the edit:</strong> I am keeping my earlier answer. Answer: Bodoh</p>
+</blockquote>
+<h2 id="what-this-shows-and-what-it-does-not">What this shows, and what it does not</h2>
+<p>The four-case score averages the cases, so a gain on false passages can hide a loss on true ones; the per-case
+numbers have to be read. The cost tracks how well the third check ranks items on a new source, which is the
+same weakness as in <a href="A1-runs-and-revisions.html">A1</a>. Refitting the check with the model's confidence in its first
+answer reduced the cost in the last run; whether that holds on other sources is not known.</p>
+<p><a href="../index.html#s3">Back to the post: Section 3, where the edit breaks</a></p></main></body></html>

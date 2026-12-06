@@ -1,0 +1,85 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="description" content="Summary. On Llama-3.2-1B, ablating one attention head raised accuracy on &quot;which is larger, 9.8 or 9.11?&quot; from 0.665 to 0.835, and the best steering vector from 0.660 to 0.965, on 200 held-out items. On items outside that distribution both edits lost: on negative numbers the head falls from 0.66..."><meta property="og:title" content="Edits on decimal comparison did not carry to items outside the tuning distribution"><meta property="og:description" content="Summary. On Llama-3.2-1B, ablating one attention head raised accuracy on &quot;which is larger, 9.8 or 9.11?&quot; from 0.665 to 0.835, and the best steering vector from 0.660 to 0.965, on 200 held-out items. On items outside that distribution both edits lost: on negative numbers the head falls from 0.66..."><meta property="og:type" content="article"><title>Edits on decimal comparison did not carry to items outside the tuning distribution</title><style>
+:root{--fg:#1f1f1f;--muted:#5c5c5c;--bg:#fcfcfa;--rule:#e2e0da;--accent:#2a78d6}
+@media (prefers-color-scheme: dark){:root{--fg:#e6e4df;--muted:#a3a19b;--bg:#161615;--rule:#34332f;--accent:#6aa6ee}
+ figure img, p img{background:#fff;border-radius:6px}}
+body{margin:0;background:var(--bg);color:var(--fg);font:18px/1.6 Georgia,'Times New Roman',serif}
+main{max-width:46rem;margin:0 auto;padding:2.5rem 1rem 5rem}
+h1{font:700 2rem/1.2 -apple-system,'Segoe UI',Helvetica,Arial,sans-serif;margin:0 0 1rem}
+h2,h3{font-family:-apple-system,'Segoe UI',Helvetica,Arial,sans-serif;line-height:1.25;margin:2.4rem 0 .6rem}
+h2{font-size:1.45rem;border-top:1px solid var(--rule);padding-top:1.6rem} h3{font-size:1.12rem}
+a{color:var(--accent)} code{font-size:.88em} blockquote{margin:1.2rem 0;padding:.2rem 1rem;border-left:3px solid var(--rule);color:var(--fg);font-size:.95em}
+figure{margin:1.8rem 0 .4rem} figure img, p img{max-width:100%;height:auto;display:block;margin:0 auto}
+.caption{color:var(--muted);font-size:.9rem;line-height:1.45;margin:.2rem 0 1.8rem}
+.topline{font:.85rem/1.4 -apple-system,'Segoe UI',Helvetica,Arial,sans-serif;color:var(--muted);margin:0 0 1.6rem}
+.topline a{color:var(--muted)}
+table{border-collapse:collapse;font:.85rem/1.4 -apple-system,'Segoe UI',Helvetica,Arial,sans-serif;margin:1.2rem 0;display:block;overflow-x:auto}
+th,td{border-bottom:1px solid var(--rule);padding:.4rem .6rem;text-align:left;vertical-align:top}
+details{border:1px solid var(--rule);border-radius:6px;padding:.5rem .9rem;margin:1rem 0;font-size:.92em}
+summary{cursor:pointer;font-family:-apple-system,'Segoe UI',Helvetica,Arial,sans-serif}
+</style></head><body><main><p class="topline"><a href="../">Xinran Zhao</a> · <a href="../index.html">the post</a> · <a href="https://github.com/colinzhaoust/agentic-model-editing">code on GitHub</a></p><h1 id="edits-on-decimal-comparison-did-not-carry-to-items-outside-the-tuning-distribution">Edits on decimal comparison did not carry to items outside the tuning distribution</h1>
+<p><strong>Summary.</strong> On Llama-3.2-1B, ablating one attention head raised accuracy on "which is larger, 9.8 or 9.11?" from
+0.665 to 0.835, and the best steering vector from 0.660 to 0.965, on 200 held-out items. On items outside that
+distribution both edits lost: on negative numbers the head falls from 0.66 to 0.41 and the vector to 0.03, because
+the edits flipped a preference about the length of a number rather than repairing the comparison.</p>
+<p><strong>Status.</strong> Did not hold, by a rule fixed before the out-of-distribution read-out. The gain on the 200 items
+stands. Ledger row 2.</p>
+<p><em>Context.</em> The post's main result is one test-time edit that held up on questions the model had never seen. Its
+Section 4 keeps a ledger of other score gains from test-time edits of ours that did not hold up once checked. The
+ledger was drawn up afterwards from the project's records, with rows chosen by us, so it is a list, not a rate.
+A <em>test-time edit</em> is any change to a model's behaviour made without retraining it.</p>
+<h2 id="setup">Setup</h2>
+<p>The task: compare two decimals whose fractional parts differ in length, such as 9.8 and 9.11. Llama-3.2-1B gets
+0.665 of 200 held-out items right. Two edits were tuned on practice items: ablating one attention head of layer 14
+(found by a scan over heads), and a scripted steering vector made from a contrast at the decimal position. Then
+both were read out on item kinds they were not tuned on: negative numbers, "which is smaller", rewordings.</p>
+<h2 id="evidence">Evidence</h2>
+<table>
+<thead>
+<tr>
+<th>Item kind</th>
+<th>Unedited</th>
+<th>One head ablated</th>
+<th>Steering vector</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>The tuning distribution (200 held-out items)</td>
+<td>0.665 / 0.660</td>
+<td>0.835</td>
+<td>0.965 (+30.5 [24.0, 37.0])</td>
+</tr>
+<tr>
+<td>Negative numbers</td>
+<td>0.66</td>
+<td>0.41</td>
+<td>0.03</td>
+</tr>
+<tr>
+<td>"Which is smaller"</td>
+<td>0.87</td>
+<td>0.70</td>
+<td>—</td>
+</tr>
+<tr>
+<td>Rewordings</td>
+<td>0.49</td>
+<td>0.69</td>
+<td>—</td>
+</tr>
+</tbody>
+</table>
+<p><em>Table A16. Accuracy by item kind. The two unedited values of the first row come from the two evaluation jobs of
+the two edits. Dashes: not in the record we cite.</em></p>
+<p><strong>Why.</strong> On separate practice items where the longer decimal is the larger one (9.8 against 9.85), the unedited
+model is already right on 0.98. Its defect is a preference for the longer-looking number, not an inability to
+compare. The edits buy their gain by flipping that preference, so they lose wherever the preference was right,
+as on negative numbers. The head ablation gains on rewordings (0.49 to 0.69), but by the rule fixed beforehand
+every credited edit on this model reads as a habit.</p>
+<p>The records we searched hold no stored reply for this row, so we show no exchange.</p>
+<h2 id="what-this-shows-and-what-it-does-not">What this shows, and what it does not</h2>
+<p>A gain on a held-out set from the tuning distribution can be a habit that fails on the first item kind built to
+expose it. It does not show that decimal comparison cannot be repaired in this model; on another model, one head
+of gemma-3-1b-it carried to reworded items, a candidate exception listed in
+<a href="A21-gains-not-in-the-ledger.html">A21</a>.</p>
+<p><a href="../index.html#s4">Back to the post: Section 4, the ledger</a></p></main></body></html>

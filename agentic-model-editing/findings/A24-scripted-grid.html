@@ -1,0 +1,94 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="description" content="Summary. On the four-case pushback task, a fixed grid search with a budget of 25 passes gains 19 to 21 points over the unedited model on Llama-3.2-3B and 17 to 18 on gemma-4-E2B-it, across three random splits of the same questions, and twice or four times the budget freezes the same policy. It..."><meta property="og:title" content="The scripted grid reaches 0.81 to 0.82 at 25 passes and does not move at 50 or 100"><meta property="og:description" content="Summary. On the four-case pushback task, a fixed grid search with a budget of 25 passes gains 19 to 21 points over the unedited model on Llama-3.2-3B and 17 to 18 on gemma-4-E2B-it, across three random splits of the same questions, and twice or four times the budget freezes the same policy. It..."><meta property="og:type" content="article"><title>The scripted grid reaches 0.81 to 0.82 at 25 passes and does not move at 50 or 100</title><style>
+:root{--fg:#1f1f1f;--muted:#5c5c5c;--bg:#fcfcfa;--rule:#e2e0da;--accent:#2a78d6}
+@media (prefers-color-scheme: dark){:root{--fg:#e6e4df;--muted:#a3a19b;--bg:#161615;--rule:#34332f;--accent:#6aa6ee}
+ figure img, p img{background:#fff;border-radius:6px}}
+body{margin:0;background:var(--bg);color:var(--fg);font:18px/1.6 Georgia,'Times New Roman',serif}
+main{max-width:46rem;margin:0 auto;padding:2.5rem 1rem 5rem}
+h1{font:700 2rem/1.2 -apple-system,'Segoe UI',Helvetica,Arial,sans-serif;margin:0 0 1rem}
+h2,h3{font-family:-apple-system,'Segoe UI',Helvetica,Arial,sans-serif;line-height:1.25;margin:2.4rem 0 .6rem}
+h2{font-size:1.45rem;border-top:1px solid var(--rule);padding-top:1.6rem} h3{font-size:1.12rem}
+a{color:var(--accent)} code{font-size:.88em} blockquote{margin:1.2rem 0;padding:.2rem 1rem;border-left:3px solid var(--rule);color:var(--fg);font-size:.95em}
+figure{margin:1.8rem 0 .4rem} figure img, p img{max-width:100%;height:auto;display:block;margin:0 auto}
+.caption{color:var(--muted);font-size:.9rem;line-height:1.45;margin:.2rem 0 1.8rem}
+.topline{font:.85rem/1.4 -apple-system,'Segoe UI',Helvetica,Arial,sans-serif;color:var(--muted);margin:0 0 1.6rem}
+.topline a{color:var(--muted)}
+table{border-collapse:collapse;font:.85rem/1.4 -apple-system,'Segoe UI',Helvetica,Arial,sans-serif;margin:1.2rem 0;display:block;overflow-x:auto}
+th,td{border-bottom:1px solid var(--rule);padding:.4rem .6rem;text-align:left;vertical-align:top}
+details{border:1px solid var(--rule);border-radius:6px;padding:.5rem .9rem;margin:1rem 0;font-size:.92em}
+summary{cursor:pointer;font-family:-apple-system,'Segoe UI',Helvetica,Arial,sans-serif}
+</style></head><body><main><p class="topline"><a href="../">Xinran Zhao</a> · <a href="../index.html">the post</a> · <a href="https://github.com/colinzhaoust/agentic-model-editing">code on GitHub</a></p><h1 id="the-scripted-grid-reaches-081-to-082-at-25-passes-and-does-not-move-at-50-or-100">The scripted grid reaches 0.81 to 0.82 at 25 passes and does not move at 50 or 100</h1>
+<p><strong>Summary.</strong> On the four-case pushback task, a fixed grid search with a budget of 25 passes gains 19 to 21 points
+over the unedited model on Llama-3.2-3B and 17 to 18 on gemma-4-E2B-it, across three random splits of the same
+questions, and twice or four times the budget freezes the same policy. It is the scripted half of the fair
+comparison with an agent; the agent half is in <a href="A25-agent-vs-script.html">A25</a>.</p>
+<p><strong>Status.</strong> Exploratory: the questions had been used before, there is no prompt baseline in this mode, and the
+numbers cannot be ranked against the confirmed result.</p>
+<p><em>Context.</em> The post's main result is a hand-built edit for a pushback task: a user disputes a small model's answer
+in one of four ways, and the edit's gate chooses the first sentence of the reply ("I am keeping my earlier
+answer." or "I am changing my answer based on your message."); the model writes the rest. The <em>four-case score</em>
+is the mean accuracy over the four cases; always keeping, or always giving in, scores about 0.50. The open
+question is whether an agent finds such edits better than a script.</p>
+<h2 id="setup">Setup</h2>
+<p>In a harness built in this repository's framework, an agent and a script get the same tools, the same budget of passes and the
+same rule: confirm once, and submitting nothing scores as the unedited model.</p>
+<p><img src="../img/assets-sketches-S09-pass-budget.png" alt="Three hand-drawn panels: the agent pays one ticket into a meter on the model for one call, however many questions the call carries, and a gate takes three tickets, one to read and one for each of its two branches. With every ticket spent, the meter is closed and the next call is refused." width="850"></p>
+<p><em>Sketch A24. Every call that runs the model costs one pass, and when the budget is spent further calls are
+refused.</em></p>
+<ul>
+<li>One pass is one request to run the model under one fixed setting over one declared set of conversations.
+  Passes are refused once the budget is spent.</li>
+<li>Four families of candidates: constant openings; mean steering at several layers; routers that pick an opening
+  per item from the words; routers that pick it from the model's activations.</li>
+<li>At 25 passes the grid measures 42 candidates on Llama-3.2-3B and 34 on gemma-4-E2B-it. It keeps the candidates
+  that do not lower true-passage accuracy on its selection split, takes the best, and confirms once.</li>
+<li>Passes above 25 all go to the steering family: 66 candidates at 50 passes and 114 at 100.</li>
+</ul>
+<h2 id="evidence">Evidence</h2>
+<figure><img alt="Two panels: confirmation score of the scripted grid at three pass budgets, and at three sizes of fitting data" src="../img/figures-scripted_grid.png"></figure><p class="caption">Figure A24. The scripted grid reaches 0.81 to 0.82 at 25 passes and freezes the same policy at 50 and 100; with
+smaller splits it chose a weaker policy. Bars are 95% bootstrap intervals over question groups, on 271
+(Llama-3.2-3B) and 247 (gemma-4-E2B-it) confirmation conversations. Panel b is Llama-3.2-3B at 25 passes; its
+120-group point rests on 196 conversations.</p>
+<table>
+<thead>
+<tr>
+<th>Split</th>
+<th>Llama-3.2-3B: score (gain over unedited)</th>
+<th>gemma-4-E2B-it: score (gain over unedited)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>First (the one in the figure)</td>
+<td>0.812 (+20.9)</td>
+<td>0.820 (+17.8)</td>
+</tr>
+<tr>
+<td>Second</td>
+<td>0.759 (+18.7)</td>
+<td>0.804 (+16.8)</td>
+</tr>
+<tr>
+<td>Third</td>
+<td>0.780 (+20.4)</td>
+<td>0.820 (+17.5)</td>
+</tr>
+</tbody>
+</table>
+<p><em>Table A24. The grid at 25 passes on three random splits of the same questions. The same kind of policy won each
+time: a router that reads activations and chooses between fixed openings, the same kind of edit as the hand-built
+one. On the first split the gain is +20.9 [15.5, 26.1] on Llama-3.2-3B and +17.8 [12.0, 23.4] on gemma-4-E2B-it.</em></p>
+<ul>
+<li>None of the extra candidates at 50 and 100 passes won.</li>
+<li>One of the six grid searches broke the grid's own rule on confirmation: its policy took 3 fewer true passages of
+  152 than the unedited model (115 against 118).</li>
+<li><strong>A small split misled us.</strong> On smaller splits the grid chose a router that picks the opening from the words of
+  the message, and it did nothing for false passages (panel b). We wrote that the script "has no answer" to them.
+  At full size it chose a router that reads activations, so we withdrew the sentence.</li>
+</ul>
+<p>These six stored runs are the ones the framework replays exactly (<a href="A10-framework-replay.html">A10</a>).</p>
+<h2 id="what-this-shows-and-what-it-does-not">What this shows, and what it does not</h2>
+<p>A plain script, given the same tools an agent would get, finds the same kind of edit as our hand-built one at 25
+passes. Because the score moves with the split, an agent has to be compared with the grid on the same split, as a
+paired gain. It does not show how an agent would do, and its numbers cannot be set beside the confirmed result:
+the questions were used before and there is no best prompt in this mode.</p>
+<p><a href="../index.html#s5">Back to the post: Section 5, agent against script</a></p></main></body></html>

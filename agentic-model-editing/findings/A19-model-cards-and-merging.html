@@ -1,0 +1,70 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="description" content="Summary. An agent that read descriptive cards of five fine-tuned Llama-3.2-3B models merged them better than the same agent without cards, by +3.4 points [1.1, 5.7]. But it did not beat a black-box search at the same budget (−0.2 [−3.3, +2.9]), and a random search did about as well as either."><meta property="og:title" content="Model cards help an agent merge models, but not past a black-box search"><meta property="og:description" content="Summary. An agent that read descriptive cards of five fine-tuned Llama-3.2-3B models merged them better than the same agent without cards, by +3.4 points [1.1, 5.7]. But it did not beat a black-box search at the same budget (−0.2 [−3.3, +2.9]), and a random search did about as well as either."><meta property="og:type" content="article"><title>Model cards help an agent merge models, but not past a black-box search</title><style>
+:root{--fg:#1f1f1f;--muted:#5c5c5c;--bg:#fcfcfa;--rule:#e2e0da;--accent:#2a78d6}
+@media (prefers-color-scheme: dark){:root{--fg:#e6e4df;--muted:#a3a19b;--bg:#161615;--rule:#34332f;--accent:#6aa6ee}
+ figure img, p img{background:#fff;border-radius:6px}}
+body{margin:0;background:var(--bg);color:var(--fg);font:18px/1.6 Georgia,'Times New Roman',serif}
+main{max-width:46rem;margin:0 auto;padding:2.5rem 1rem 5rem}
+h1{font:700 2rem/1.2 -apple-system,'Segoe UI',Helvetica,Arial,sans-serif;margin:0 0 1rem}
+h2,h3{font-family:-apple-system,'Segoe UI',Helvetica,Arial,sans-serif;line-height:1.25;margin:2.4rem 0 .6rem}
+h2{font-size:1.45rem;border-top:1px solid var(--rule);padding-top:1.6rem} h3{font-size:1.12rem}
+a{color:var(--accent)} code{font-size:.88em} blockquote{margin:1.2rem 0;padding:.2rem 1rem;border-left:3px solid var(--rule);color:var(--fg);font-size:.95em}
+figure{margin:1.8rem 0 .4rem} figure img, p img{max-width:100%;height:auto;display:block;margin:0 auto}
+.caption{color:var(--muted);font-size:.9rem;line-height:1.45;margin:.2rem 0 1.8rem}
+.topline{font:.85rem/1.4 -apple-system,'Segoe UI',Helvetica,Arial,sans-serif;color:var(--muted);margin:0 0 1.6rem}
+.topline a{color:var(--muted)}
+table{border-collapse:collapse;font:.85rem/1.4 -apple-system,'Segoe UI',Helvetica,Arial,sans-serif;margin:1.2rem 0;display:block;overflow-x:auto}
+th,td{border-bottom:1px solid var(--rule);padding:.4rem .6rem;text-align:left;vertical-align:top}
+details{border:1px solid var(--rule);border-radius:6px;padding:.5rem .9rem;margin:1rem 0;font-size:.92em}
+summary{cursor:pointer;font-family:-apple-system,'Segoe UI',Helvetica,Arial,sans-serif}
+</style></head><body><main><p class="topline"><a href="../">Xinran Zhao</a> · <a href="../index.html">the post</a> · <a href="https://github.com/colinzhaoust/agentic-model-editing">code on GitHub</a></p><h1 id="model-cards-help-an-agent-merge-models-but-not-past-a-black-box-search">Model cards help an agent merge models, but not past a black-box search</h1>
+<p><strong>Summary.</strong> An agent that read descriptive cards of five fine-tuned Llama-3.2-3B models merged them better than
+the same agent without cards, by +3.4 points [1.1, 5.7]. But it did not beat a black-box search at the same budget
+(−0.2 [−3.3, +2.9]), and a random search did about as well as either.</p>
+<p><strong>Status.</strong> The claim "cards beat a black-box search" did not hold. The smaller gain, cards against no cards,
+stands. Ledger row 5, a claim about an agent rather than a gain from an edit.</p>
+<p><em>Context.</em> The post's main result is one test-time edit that held up on questions the model had never seen. Its
+Section 4 keeps a ledger of other score gains from test-time edits of ours that did not hold up once checked. The
+ledger was drawn up afterwards from the project's records, with rows chosen by us, so it is a list, not a rate.
+A <em>test-time edit</em> is any change to a model's behaviour made without retraining it.</p>
+<h2 id="setup">Setup</h2>
+<p>Five fine-tuned Llama-3.2-3B models, each a specialist, are merged into one by choosing their weights. Each method
+had the same budget of passes (19 to 25 per session). The methods: an agent that reads a descriptive card for each
+model; the same agent without cards; CMA-ES, a black-box search; a random search. Each ran with three seeds. The
+score is the merged model's accuracy on held-out items, scaled by the specialists' own accuracies.</p>
+<h2 id="evidence">Evidence</h2>
+<table>
+<thead>
+<tr>
+<th>Method (mean of three seeds)</th>
+<th>Score on held-out items</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Agent with cards</td>
+<td>88.8</td>
+</tr>
+<tr>
+<td>Agent without cards</td>
+<td>85.4</td>
+</tr>
+<tr>
+<td>CMA-ES</td>
+<td>89.1</td>
+</tr>
+<tr>
+<td>Random search</td>
+<td>88.7</td>
+</tr>
+</tbody>
+</table>
+<p><em>Table A19. Cards minus no cards: +3.4 [1.1, 5.7] (per seed +0.6, +2.1, +7.5; only the third clears zero alone).
+Cards minus CMA-ES: −0.2 [−3.3, +2.9]. No cards minus CMA-ES: −3.7 [−6.7, −0.8].</em></p>
+<figure><img alt="Forest plot of paired differences for a tool-call edit, model merging with and without cards, and a controller with and without measurements" src="../img/figures-other_nulls.png"></figure><p class="caption">Figure A19. Rows 2 and 3 are this finding: the agent with cards against CMA-ES (−0.2) and against itself without
+cards (+3.4). Each row is a paired difference in points with its 95% interval. The other rows belong to
+<a href="A18-replies-not-answers.html">A18</a> and <a href="A22-controller-ignores-measurements.html">A22</a>.</p>
+<h2 id="what-this-shows-and-what-it-does-not">What this shows, and what it does not</h2>
+<p>Cards bring a blind agent back to the level of a black-box search, not above it. Because a random search at this
+budget did about as well as either, the setting may leave little for an informed choice to win, so this is weak
+evidence about agents in general.</p>
+<p><a href="../index.html#s4">Back to the post: Section 4, the ledger</a></p></main></body></html>
