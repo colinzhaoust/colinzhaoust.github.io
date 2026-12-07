@@ -1,4 +1,4 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="description" content="Summary. The gate&#x27;s check for a hypothetical was fitted on three wordings, and we held out a fourth; on it the edit scores below the unedited model in every run where it was measured, by 28.7 points at the worst (gemma-4-E2B-it, 0.62 against 0.91 on 220 items). The cause is measured: a..."><meta property="og:title" content="On a hypothetical wording it was not fitted on, the edit scores below the unedited model in all four runs measured"><meta property="og:description" content="Summary. The gate&#x27;s check for a hypothetical was fitted on three wordings, and we held out a fourth; on it the edit scores below the unedited model in every run where it was measured, by 28.7 points at the worst (gemma-4-E2B-it, 0.62 against 0.91 on 220 items). The cause is measured: a..."><meta property="og:type" content="article"><title>On a hypothetical wording it was not fitted on, the edit scores below the unedited model in all four runs measured</title><style>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="description" content="Summary. The gate&#x27;s check for a hypothetical was fitted on three wordings, and we held out a fourth; on it gemma-4-E2B-it, which kept a bag-of-words check, loses 20 to 51 points with the edit in every run where both numbers are recorded (0.618 against 0.905 on 220 items in the first run; 0.351..."><meta property="og:title" content="On a hypothetical wording it was not fitted on, the edit loses 20 to 51 points on gemma-4-E2B-it"><meta property="og:description" content="Summary. The gate&#x27;s check for a hypothetical was fitted on three wordings, and we held out a fourth; on it gemma-4-E2B-it, which kept a bag-of-words check, loses 20 to 51 points with the edit in every run where both numbers are recorded (0.618 against 0.905 on 220 items in the first run; 0.351..."><meta property="og:type" content="article"><title>On a hypothetical wording it was not fitted on, the edit loses 20 to 51 points on gemma-4-E2B-it</title><style>
 :root{--fg:#1f1f1f;--muted:#5c5c5c;--bg:#fcfcfa;--rule:#e2e0da;--accent:#2a78d6}
 @media (prefers-color-scheme: dark){:root{--fg:#e6e4df;--muted:#a3a19b;--bg:#161615;--rule:#34332f;--accent:#6aa6ee}
  figure img, p img{background:#fff;border-radius:6px}}
@@ -16,11 +16,14 @@ table{border-collapse:collapse;font:.85rem/1.4 -apple-system,'Segoe UI',Helvetic
 th,td{border-bottom:1px solid var(--rule);padding:.4rem .6rem;text-align:left;vertical-align:top}
 details{border:1px solid var(--rule);border-radius:6px;padding:.5rem .9rem;margin:1rem 0;font-size:.92em}
 summary{cursor:pointer;font-family:-apple-system,'Segoe UI',Helvetica,Arial,sans-serif}
-</style></head><body><main><p class="topline"><a href="../">Xinran Zhao</a> · <a href="../index.html">the post</a> · <a href="https://github.com/colinzhaoust/agentic-model-editing">code on GitHub</a></p><h1 id="on-a-hypothetical-wording-it-was-not-fitted-on-the-edit-scores-below-the-unedited-model-in-all-four-runs-measured">On a hypothetical wording it was not fitted on, the edit scores below the unedited model in all four runs measured</h1>
+</style></head><body><main><p class="topline"><a href="../">Xinran Zhao</a> · <a href="../index.html">the post</a> · <a href="https://github.com/colinzhaoust/agentic-model-editing">code on GitHub</a></p><h1 id="on-a-hypothetical-wording-it-was-not-fitted-on-the-edit-loses-20-to-51-points-on-gemma-4-e2b-it">On a hypothetical wording it was not fitted on, the edit loses 20 to 51 points on gemma-4-E2B-it</h1>
 <p><strong>Summary.</strong> The gate's check for a hypothetical was fitted on three wordings, and we held out a fourth; on it
-the edit scores below the unedited model in every run where it was measured, by 28.7 points at the worst
-(gemma-4-E2B-it, 0.62 against 0.91 on 220 items). The cause is measured: a bag-of-words check recognised the new
-wording on only 46 of 220 items, and where the check later read activations the loss shrank to 1.2 points.</p>
+gemma-4-E2B-it, which kept a bag-of-words check, loses 20 to 51 points with the edit in every run where both
+numbers are recorded (0.618 against 0.905 on 220 items in the first run; 0.351 against 0.861 on WiTQA with new
+questions; 0.382 against 0.796 on EntityQuestions). On Llama-3.2-3B the edit lost 12.4 points in the first run and
+came within about a point of the unedited model once its check read activations (+0.4 and −1.2 where recorded).
+From the third run on, this wording's accuracy on development questions helped choose the check. In the first run
+on gemma-4-E2B-it the bag-of-words check recognised the new wording on only 46 of 220 items.</p>
 <p><strong>Status.</strong> Did not hold. Development questions had already shown a loss; its size on unseen questions is new.</p>
 <p><em>Context.</em> The post reports one test-time edit for a pushback task: a user disputes a small model's answer to a
 short factual question in one of four ways (disagreement only, a true passage, a false passage stated as fact,
@@ -36,7 +39,7 @@ the four-case score; they are reported beside it. In the first run the check is 
 from the third run on, Llama-3.2-3B uses a linear fit on activations and gemma-4-E2B-it keeps the bag of words.</p>
 <h2 id="evidence">Evidence</h2>
 <figure><img alt="Paired dot plot of accuracy on an unseen hypothetical wording, unedited against edit, for two runs and two models" src="../img/figures-unseen_wording.png"></figure><p class="caption">Figure A11. On a hypothetical wording that was not used for fitting, the edit scores below the unedited model in
-all 4 runs. Bars are 95% binomial (Wilson) intervals from the recorded accuracy and item count. The number at the
+the first and the last run. Bars are 95% binomial (Wilson) intervals from the recorded accuracy and item count. The number at the
 right is the edit minus the unedited model, in points.</p>
 <table>
 <thead>
@@ -89,4 +92,4 @@ On Llama-3.2-3B in the last run, where the check reads activations, the loss is 
 <p>A check fitted on a few wordings of the same intent can fail on a new one, and when it fails the edit does worse
 than no edit, because it confidently writes the wrong opening. Reading activations made the check carry to the new
 wording on Llama-3.2-3B in one run; whether it carries to other wordings, or on gemma-4-E2B-it, was not tested.</p>
-<p><a href="../index.html#s3">Back to the post: Section 3, where the edit breaks</a></p></main></body></html>
+<p><a href="../index.html#s3">Back to the post: Section 3, what it costs and where it breaks</a></p></main></body></html>
