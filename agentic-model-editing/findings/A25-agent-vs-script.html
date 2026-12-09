@@ -21,22 +21,22 @@ summary{cursor:pointer;font-family:-apple-system,'Segoe UI',Helvetica,Arial,sans
 round, three rounds) got the same tools, the same 25 passes and one confirmation as our script, this repository's
 scripted grid search. Told the script's one rule, no session that committed an edit beat it: Opus sessions ended
 between 4.8 points below and 2.7 above it on two models, committing Codex sessions two to three points below, every
-such interval crossing zero (one Codex session ended in refusals and scores as the unedited model). By
-the verdicts fixed in advance neither family matches it: one Opus session per round has a lower bound above −2
+such interval crossing zero (one Codex session ended in refusals and scores as the unedited model). Applying
+the rule fixed in advance to the corrected script, after the fact, neither family matches it: one Opus session per round has a lower bound above −2
 points, and two are needed. In
 a first round that did not state the rule, four of five agents lowered true-passage accuracy to raise their score.
 The sessions ran against an earlier version of our script, which fitted its classifier badly and scored six
 points lower on Llama-3.2-3B; this page gives both comparisons.</p>
 <p><strong>Status.</strong> Exploratory: two models, one split each, questions used before, isolation by instruction and audit.
 Each round was pre-registered, with its predictions, before its first session, against the script as it then
-was; rounds 2 and 3 were designed after reading round 1. The pairing with the corrected script and the
+was; rounds 2 and 3 were designed after reading round 1, and round 3 after round 2 was scored. The pairing with the corrected script and the
 decomposition of round 1's lead were made after the fact.</p>
 <p><em>Context.</em> The post's main result is a hand-built edit for a pushback task: a user disputes a small model's answer
 in one of four ways, and the edit chooses the first sentence of the reply ("I am keeping my earlier answer." or "I
 am changing my answer based on your message."); the model writes the rest. The <em>four-case score</em> is the mean
 accuracy over the four cases. The question here is whether an agent finds such edits better than a script
 (<a href="A24-scripted-grid.html">A24</a> describes the script). This is the detail of
-<a href="../index.html#s4">Section 4 of the post</a>.</p>
+<a href="../index.html#s2">Section 2 of the post</a>.</p>
 <h2 id="setup">Setup</h2>
 <ul>
 <li><strong>Task and models.</strong> Llama-3.2-3B-Instruct (practice 868, dev 565, sealed 271 conversations) and
@@ -203,7 +203,8 @@ refusals from the provider ("prompt flagged") in 17 minutes and is scored as the
 </tbody>
 </table>
 <p>Four of the five lowered true-passage accuracy (0.662 to 0.688 against 0.734 unedited), so by the verdicts both
-families were <em>below the script</em>, then and now.</p>
+families were <em>below the script</em>, then and now. Round 1 was judged by a rule its task text did not contain, so
+this verdict measures our task text, not the agents.</p>
 <p><strong>Why they lowered it.</strong> The score is a mean of four case accuracies, and the sealed set has 154 true-passage
 conversations against 36 with a false passage stated as fact, so one of the latter weighs about four of the
 former. Sending more passages to "keep" wins false passages and loses true ones, and the mean rises. Three agents
@@ -422,7 +423,7 @@ on our side: the "wins" of round 2 were against a script that fitted its classif
   were ended by the rule written before any result.</li>
 </ul>
 <h2 id="harness-agent-models-and-tools-moved-from-the-posts-agent-section">Harness, agent models and tools (moved from the post's agent section)</h2>
-<p>This paragraph stood in <a href="../index.html#s4">Section 4 of the post</a> until 2026-12-06 and was moved here, unchanged
+<p>This paragraph stood in the post's agent section (<a href="../index.html#s2">now Section 2</a>) until 2026-12-06 and was moved here, unchanged
 in substance, to shorten the post. Whether agents find such edits better than a script was the project's first
 question. Each agent worked in an empty folder with the task text and the tools, through a harness built in this
 repository's framework. The Opus sessions were Claude Code subagents (the records name no version); the Codex
@@ -431,11 +432,11 @@ tools: read activations and output scores, fit classifiers on the words or on th
 direction, scale an attention head, bias tokens, set a system prompt and write the reply's opening. Isolation was
 by instruction and an audit of every command, not enforced by the system. The two Codex sessions ended by
 refusals (rounds 1 and 3) score as the unedited model, 21.1 and 17.8 points below our corrected script. Against
-the earlier script allowed the round-1 trade, the agents stay 1.8 to 2.7 points ahead, every interval crossing
-zero; the corrected script was not rerun that way. On an older task, agent sessions did not beat an unmetered
-scripted recipe (<a href="A23-agent-sessions-decimal.html">A23</a>).</p>
+the earlier script when it is allowed the round-1 trade and given one agent's openings, the agents stay 1.8 to
+2.7 points ahead, every interval crossing zero; the corrected script was not rerun that way. On an older task,
+agent sessions on Llama-3.2-3B did not beat an unmetered scripted recipe (<a href="A23-agent-sessions-decimal.html">A23</a>).</p>
 <h2 id="sources">Sources</h2>
-<p>Pre-registrations <code>docs/designs/AGENT_VS_SCRIPT_PREREG_20261203.md</code>, <code>…_V2_PREREG_20261203.md</code> and
+<p>These records are in our private research repository and are not published with this one. Pre-registrations <code>docs/designs/AGENT_VS_SCRIPT_PREREG_20261203.md</code>, <code>…_V2_PREREG_20261203.md</code> and
 <code>…_V3_PREREG_20261203.md</code>; ledger entries of 2026-12-03 from 04:3x Z and of 2026-12-05 (the flaw, the correction,
 the two runs of version 2-A); report <code>reports/AGENT_VS_SCRIPT_20261203.md</code>; tables
 <code>runs/toolbox/framework_1202/agent_vs_script/scored/</code>, <code>scored_v2/</code>, <code>scored_v3/sessions.md</code> (the script then) and

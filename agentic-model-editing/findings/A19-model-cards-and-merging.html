@@ -28,15 +28,15 @@ ledger was drawn up afterwards from the project's records, with rows chosen by u
 A <em>test-time edit</em> is any change to a model's behaviour made without retraining it.</p>
 <h2 id="setup">Setup</h2>
 <p>Five fine-tuned Llama-3.2-3B models, each a specialist, are merged into one by choosing their weights. Each method
-had the same budget of passes (19 to 25 per session). The methods: an agent that reads a descriptive card for each
+had the same budget of 30 passes (sessions used 19 to 25). The methods: an agent that reads a descriptive card for each
 model; the same agent without cards; CMA-ES, a black-box search; a random search. Each ran with three seeds. The
-score is the merged model's accuracy on held-out items, scaled by the specialists' own accuracies.</p>
+score is the merged model's accuracy on sealed items, scaled by the specialists' own accuracies.</p>
 <h2 id="evidence">Evidence</h2>
 <table>
 <thead>
 <tr>
 <th>Method (mean of three seeds)</th>
-<th>Score on held-out items</th>
+<th>Score on sealed items</th>
 </tr>
 </thead>
 <tbody>
@@ -59,12 +59,13 @@ score is the merged model's accuracy on held-out items, scaled by the specialist
 </tbody>
 </table>
 <p><em>Table A19. Cards minus no cards: +3.4 [1.1, 5.7] (per seed +0.6, +2.1, +7.5; only the third clears zero alone).
-Cards minus CMA-ES: −0.2 [−3.3, +2.9]. No cards minus CMA-ES: −3.7 [−6.7, −0.8].</em></p>
+Cards minus CMA-ES: −0.2 [−3.3, +2.9]. No cards minus CMA-ES: −3.7 [−6.7, −0.8]. Intervals: paired bootstrap
+stratified by source, 4,000 draws, pooled over three seeds.</em></p>
 <figure><img alt="Forest plot of paired differences for a tool-call edit, model merging with and without cards, and a controller with and without measurements" src="../img/figures-other_nulls.png"></figure><p class="caption">Figure A19. Rows 2 and 3 are this finding: the agent with cards against CMA-ES (−0.2) and against itself without
 cards (+3.4). Each row is a paired difference in points with its 95% interval. The other rows belong to
 <a href="A18-replies-not-answers.html">A18</a> and <a href="A22-controller-ignores-measurements.html">A22</a>.</p>
 <h2 id="what-this-shows-and-what-it-does-not">What this shows, and what it does not</h2>
-<p>Cards bring a blind agent back to the level of a black-box search, not above it. Because a random search at this
+<p>With cards the agent is not distinguishable from a black-box search (−0.2 [−3.3, +2.9]); without them it is below. Because a random search at this
 budget did about as well as either, the setting may leave little for an informed choice to win, so this is weak
 evidence about agents in general.</p>
-<p><a href="../index.html#s1">Back to the post: Section 1, the referee and what it caught</a></p></main></body></html>
+<p><a href="../index.html#s1">Back to the post: Section 1, the referee's checks</a></p></main></body></html>

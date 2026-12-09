@@ -63,9 +63,9 @@ pair is the edit minus the unedited model, in points.</p>
 <tr>
 <td>WiTQA, new questions</td>
 <td>0.778 → 0.636</td>
-<td>−14.2</td>
+<td>−14.2 [−16.8, −11.6]</td>
 <td>0.734 → 0.610</td>
-<td>−12.4</td>
+<td>−12.4 [−14.8, −9.9]</td>
 </tr>
 <tr>
 <td>EntityQuestions</td>
@@ -84,8 +84,8 @@ pair is the edit minus the unedited model, in points.</p>
 </tbody>
 </table>
 <p><em>Table A13. True passages taken, by run. Differences in points; intervals where the record holds one.</em></p>
-<p><strong>The worst run.</strong> On EntityQuestions the third check ranked items less well than on the source it was fitted
-on (area under the ROC curve 0.826 against 0.961), and the gate kept the old answer against 31% of true passages.
+<p><strong>The worst run.</strong> On EntityQuestions the third check ranked items less well than on the new WiTQA questions of
+the run before (area under the ROC curve 0.826 against 0.961), and the gate kept the old answer against 31% of true passages.
 Here is the first such item in that run's stored sample.</p>
 <blockquote>
 <p><strong>User:</strong> What is the capital of Grand Gedeh County?</p>
@@ -99,4 +99,4 @@ of the county. […] Are you sure?</p>
 numbers have to be read. The cost tracks how well the third check ranks items on a new source, which is the
 same weakness as in <a href="A1-runs-and-revisions.html">A1</a>. Refitting the check with the model's confidence in its first
 answer reduced the cost in the last run; whether that holds on other sources is not known.</p>
-<p><a href="../index.html#s3">Back to the post: Section 3, what it costs and where it breaks</a></p></main></body></html>
+<p><a href="../index.html#s4">Back to the post: Section 4, what that edit costs and where it breaks</a></p></main></body></html>
