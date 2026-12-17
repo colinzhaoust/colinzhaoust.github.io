@@ -93,7 +93,7 @@ bio='''<section class="intro" aria-labelledby="name">
 # Each item is (title prefix in research.json, short name, venue label or '', one-line description).
 directions=[
  ('Building agents that seek information and deliver it proactively.',[
-  ('Knowing When','Knowing When to Stop','','when a coding agent is blocked, proactively telling the user cuts wasted effort and unsafe actions.'),
+  ('Knowing When','Knowing When to Stop',"ICLR'27",'when a coding agent is blocked, proactively telling the user cuts wasted effort and unsafe actions.'),
   ('Improving Attributed','Intent-aware Deep Research',"ICLR'26",'making the intents behind what to write and cite explicit improves both the performance and readability of deep research reports.'),
   ('MoR:','MoR',"EMNLP'25",'a zero-shot mixture of sparse, dense, and human retrievers, weighted per query.'),
   ('Revela:','Revela',"ICLR'26 Oral",'trains dense retrievers through language modeling, without annotated query–document pairs.')]),
