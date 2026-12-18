@@ -114,6 +114,7 @@ def work(prefix,name,label,text):
  note=f' <span class="reference-venue">({esc(label)})</span>' if label else ''
  return f'<li><a class="work-name" href="{esc(url,quote=True)}">{esc(name)}</a>{note}: {esc(text)}</li>'
 themes='<section id="research" class="research-overview"><div class="section-heading"><h2>Research</h2><a href="all-research.html">All research →</a></div>\n<p class="research-lead">I build highly autonomous language model agents that seek information, learn from experience, plan, and collaborate with people. Specifically, I work on:</p>\n'+'\n'.join(f'<div class="direction"><h3>{esc(title)}</h3>\n<ul class="work-list">\n'+'\n'.join(work(*w) for w in works)+'\n</ul></div>' for title,works in directions)+'\n</section>'
+fun_projects='<section id="fun-projects" class="fun-projects"><h2>Fun Projects</h2>'+(ROOT/'scripts/fun-projects.html').read_text()+'</section>'
 miscellaneous='<section id="miscellaneous" class="miscellaneous"><h2>Miscellaneous</h2>'+(ROOT/'scripts/miscellaneous.html').read_text()+'</section>'
 events='<section id="academic-events" class="events"><h2>Academic Events</h2>'+(ROOT/'scripts/events.html').read_text()+'</section>'
 service='<section id="service" class="service"><h2>Service</h2>'+(ROOT/'scripts/service.html').read_text()+'</section>'
@@ -122,7 +123,7 @@ def collaborations(detailed=False):
  return '<section id="collaborations" class="paper-section"><details class="collaboration-fold"><summary><h2>Large-scale Collaborations</h2></summary><div class="collaboration-papers">'+''.join(entry(p,detailed=detailed,number=i if detailed else None) for i,p in enumerate(entries,1))+'</div></details></section>'
 awards='<section id="awards" class="awards"><h2>Selected Honors and Awards</h2>'+(ROOT/'scripts/awards.html').read_text()+'</section>'
 submissions=group('manuscripts','In Submission')
-(ROOT/'index.html').write_text(shell('Xinran Zhao',bio+themes+awards+events+service+miscellaneous,'home'))
+(ROOT/'index.html').write_text(shell('Xinran Zhao',bio+themes+awards+events+service+fun_projects+miscellaneous,'home'))
 all_intro='''<div class="page-heading"><h1>All Research</h1><p>Publications, submissions, and collaborations. <a href="index.html#research">Explore by research direction</a>.</p><p class="section-note">* Equal contribution.</p></div>
 <nav class="section-nav" aria-label="Publication sections"><a href="#manuscripts">In Submission</a><a href="#peer-reviewed">Peer-reviewed</a><a href="#workshops">Workshops</a><a href="#collaborations">Collaborations</a><a href="#academic-events">Academic Events</a></nav>'''
 (ROOT/'all-research.html').write_text(shell('All Research · Xinran Zhao',all_intro+submissions+group('peer-reviewed','Peer-reviewed Publications')+group('workshops','Workshop Papers')+collaborations(detailed=True)+events+service,'all'))
