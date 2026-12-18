@@ -1,151 +1,236 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="description" content="tl;dr. We wrote down five checks for edits made to a language model at test time, and ran them on our own results. They changed what we could claim from four of our own edits. Two published weight edits of one model held up against the unedited model, and neither was shown to beat turning the..."><meta property="og:title" content="The score said +23.9 and the reply was a loop: a referee for agentic model editing"><meta property="og:description" content="tl;dr. We wrote down five checks for edits made to a language model at test time, and ran them on our own results. They changed what we could claim from four of our own edits. Two published weight edits of one model held up against the unedited model, and neither was shown to beat turning the..."><meta property="og:type" content="article"><title>The score said +23.9 and the reply was a loop: a referee for agentic model editing</title><style>
-:root{--fg:#1f1f1f;--muted:#5c5c5c;--bg:#fcfcfa;--rule:#e2e0da;--accent:#2a78d6}
-@media (prefers-color-scheme: dark){:root{--fg:#e6e4df;--muted:#a3a19b;--bg:#161615;--rule:#34332f;--accent:#6aa6ee}
- figure img, p img{background:#fff;border-radius:6px}}
-body{margin:0;background:var(--bg);color:var(--fg);font:18px/1.6 Georgia,'Times New Roman',serif}
-main{max-width:46rem;margin:0 auto;padding:2.5rem 1rem 5rem}
-h1{font:700 2rem/1.2 -apple-system,'Segoe UI',Helvetica,Arial,sans-serif;margin:0 0 1rem}
-h2,h3{font-family:-apple-system,'Segoe UI',Helvetica,Arial,sans-serif;line-height:1.25;margin:2.4rem 0 .6rem}
-h2{font-size:1.45rem;border-top:1px solid var(--rule);padding-top:1.6rem} h3{font-size:1.12rem}
-a{color:var(--accent)} code{font-size:.88em} blockquote{margin:1.2rem 0;padding:.2rem 1rem;border-left:3px solid var(--rule);color:var(--fg);font-size:.95em}
-figure{margin:1.8rem 0 .4rem} figure img, p img{max-width:100%;height:auto;display:block;margin:0 auto}
-.caption{color:var(--muted);font-size:.9rem;line-height:1.45;margin:.2rem 0 1.8rem}
-.topline{font:.85rem/1.4 -apple-system,'Segoe UI',Helvetica,Arial,sans-serif;color:var(--muted);margin:0 0 1.6rem}
-.topline a{color:var(--muted)}
-table{border-collapse:collapse;font:.85rem/1.4 -apple-system,'Segoe UI',Helvetica,Arial,sans-serif;margin:1.2rem 0;display:block;overflow-x:auto}
-th,td{border-bottom:1px solid var(--rule);padding:.4rem .6rem;text-align:left;vertical-align:top}
-details{border:1px solid var(--rule);border-radius:6px;padding:.5rem .9rem;margin:1rem 0;font-size:.92em}
-summary{cursor:pointer;font-family:-apple-system,'Segoe UI',Helvetica,Arial,sans-serif}
-</style></head><body><main><p class="topline"><a href="../">Xinran Zhao</a> · <a href="https://github.com/colinzhaoust/agentic-model-editing">code on GitHub</a></p><h1 id="the-score-said-239-and-the-reply-was-a-loop-a-referee-for-agentic-model-editing">The score said +23.9 and the reply was a loop: a referee for agentic model editing</h1>
-<p><strong>tl;dr.</strong> We wrote down five checks for edits made to a language model at test time, and ran them on our own
-results. They changed what we could claim from four of our own edits. Two published weight edits of one model held up against the unedited model, and neither was shown to beat turning the model's thinking mode off. And when agents searched for edits, they traded away
-the one constraint we had forgotten to write into their task.</p>
-<p>In November a steering edit of ours raised Llama-3.2-3B's score on a tool-calling task by 23.9 points. The gain
-was larger than a placebo's, and larger than the gain of the best prompt, which we had measured in a separate
-setup. Then we read what the model wrote when the edit
-fired. This is the first such reply in the stored test file:</p>
-<blockquote>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="description" content="Our steering edit raised Llama-3.2-3B’s score on a tool-calling task by 23.9 points. Then we read the first reply in the test file where the edit had kicked in."><meta property="og:title" content="How We Evaluate Agentic Model Editing"><meta property="og:description" content="Our steering edit raised Llama-3.2-3B’s score on a tool-calling task by 23.9 points. Then we read the first reply in the test file where the edit had kicked in."><meta property="og:type" content="article"><title>How We Evaluate Agentic Model Editing</title><style>/* Reading layout for the article and its standalone findings. See render_post.py. */
+:root {
+  color-scheme: light dark;
+  --paper: #fcfbf7;
+  --ink: #1b2329;
+  --muted: #58636b;
+  --rule: #d8d9d5;
+  --faint: #f1f2ef;
+  --link: #175f87;
+  --rust: #ae4127;
+  --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+  --mono: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+  --column: 45rem;
+  --rail: 14rem;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --paper: #171c20; --ink: #eeeee9; --muted: #b1bac0; --rule: #41494f;
+    --faint: #222a30; --link: #89c8ed; --rust: #ff987b;
+  }
+}
+* { box-sizing: border-box }
+body { margin: 0; color: var(--ink); background: var(--paper); font: 19px/1.6 Georgia, "Times New Roman", serif }
+a { color: var(--link); text-underline-offset: .16em; text-decoration-thickness: 1px }
+a:hover { text-decoration-thickness: 2px }
+:focus-visible { outline: 2px solid var(--link); outline-offset: 3px }
+button, summary { color: inherit; cursor: pointer }
+button { background: none; border: none; font: inherit; padding: 0 }
+header, .layout { width: min(100% - 3rem, var(--column) + 2 * var(--rail)); margin: auto }
+header {
+  display: flex; align-items: center; gap: 1.6rem; height: 4rem;
+  border-bottom: 1px solid var(--rule); font: 500 .86rem var(--sans);
+}
+header a, nav a { text-decoration: none; color: inherit }
+header a:hover, nav a:hover { color: var(--link); text-decoration: underline }
+header > :first-child { margin-right: auto; font-weight: 600 }
+.back::before { content: "←"; margin-right: .5em }
+.repo::after { content: " ↗" }
+.layout { display: grid; grid-template-columns: 1fr minmax(0, var(--column)) 1fr; padding: 3rem 0 7rem }
+main { grid-column: 2; overflow-wrap: anywhere }
+nav {
+  grid-column: 1; align-self: start; position: sticky; top: 2rem;
+  font: .86rem/1.4 var(--sans); color: var(--muted); max-height: calc(100dvh - 3rem); overflow-y: auto;
+}
+#sections strong {
+  display: block; font-size: .7rem; letter-spacing: .13em; text-transform: uppercase; margin: .55rem 0 1rem;
+}
+#sections a { display: flex; padding: .45rem 0; align-items: baseline; gap: .65rem }
+#sections a span { font: .74rem var(--mono); font-variant-numeric: tabular-nums }
+#sections a[href="#appendix"] { border-top: 1px solid var(--rule); margin-top: .8rem; padding-top: 1.1rem }
+#sections a[aria-current] { color: var(--rust); font-weight: 650 }
+#sections { max-width: 11.4rem }
+[id] { scroll-margin-top: 1.5rem }
+a[id]:empty { display: block }
+h1, h2, h3 { text-wrap: balance; letter-spacing: -.035em; line-height: 1.12 }
+h1 { font-size: clamp(2.1rem, 5vw, 3.15rem); margin: 0 0 1.5rem }
+nav + main h1 { font-size: clamp(2.15rem, 5.1vw, 3.65rem); font-weight: 500; line-height: 1.04 }
+.separator { position: absolute; clip-path: inset(100%) }
+.subtitle { display: block; font: italic .53em/1.25 Georgia, serif; letter-spacing: -.015em; margin-top: .45em }
+.subtitle::first-letter { text-transform: uppercase }
+nav + main h1 + p { font: 500 .92rem/1.6 var(--sans); color: var(--muted); margin: -5px 0 2rem }
+nav + main h1 + p em { font-style: normal }
+h2 { font-size: 2.15rem; border-top: 1px solid var(--rule); padding-top: 1.5rem; margin: 0 0 1.15rem }
+h3 { font-size: 1.5rem; margin: 1.8rem 0 1rem }
+a:is(#s1,#s2,#s3,#s4,#s5,#s6,#appendix), main > :not(a) + h2 { margin-top: 3.8rem }
+p { margin: 1rem 0 }
+li { margin: .65em 0; padding-left: .25em }
+ul, ol { padding-left: 1.25em }
+li::marker { color: var(--link); font-weight: bold }
+code { font: .88em/1.55 var(--mono) }
+pre { background: var(--faint); padding: 1em; font-size: .95rem }
+hr { margin: 3rem 0 1.5rem; border: none; border-top: 1px solid var(--rule) }
+blockquote { margin: 1.3rem 0; border-left: 3px solid var(--rust); padding: .05rem 1.2rem; background: var(--faint) }
+.sample { font: .95rem/1.65 var(--mono); overflow-wrap: anywhere }
+figure { margin: 2rem 0 .5rem }
+img { display: block; max-width: 100%; margin: auto; height: auto; background: white }
+.caption { font: .91rem/1.5 var(--sans); color: var(--muted); margin: .6rem 0 1.75rem }
+table {
+  display: block; overflow-x: auto; border-collapse: collapse; margin: 1.25rem 0 .5rem;
+  font: .9rem/1.45 var(--sans); font-variant-numeric: tabular-nums; overflow-wrap: normal;
+}
+th, td { padding: .65em .75em; border-bottom: 1px solid var(--rule); vertical-align: top; text-align: left }
+th { color: var(--muted); background: var(--faint); font-size: .93em }
+tbody tr:hover { background: var(--faint) }
+.scores { display: table; width: 100%; border-top: 1px solid var(--rule); font-size: 1rem }
+.scores th { background: none; font-size: .84em }
+.scores th:first-child, .scores td:first-child { padding-left: 0 }
+.scores td:last-child, .scores th:last-child { padding-right: 0 }
+.scores td { vertical-align: middle }
+.scores td:last-child { width: 36% }
+.scores span { display: block; position: relative; font-weight: 700; color: var(--link) }
+.scores .loss { color: var(--rust) }
+@media (min-width: 42rem) {
+  .scores span { margin-right: 4.1em; text-indent: calc(100% + .6em); white-space: nowrap }
+  .scores span::before, .scores span::after { position: absolute; left: 50%; content: "" }
+  .scores span::before { height: 100%; width: 1px; background: var(--muted) }
+  .scores span::after { height: 56%; top: 22%; background: currentColor; width: var(--bar) }
+  .scores .loss::after { transform: translateX(-100%) }
+}
+details { margin: 1rem 0; border: 1px solid var(--rule); padding: 0 1rem; font-size: .94em }
+summary { padding: .9rem 0; font: 550 .95rem/1.5 var(--sans) }
+summary::marker { color: var(--link) }
+summary:hover { color: var(--link) }
+details[open] summary { border-bottom: 1px solid var(--rule) }
+.zoom { display: block; width: 100%; cursor: zoom-in }
+dialog { border: none; padding: 0; max-width: 98vw; max-height: 95dvh; background: white; color: black }
+dialog::backdrop { background: #0c131bd9 }
+dialog button { display: block; width: 100%; padding: .6rem 1rem; text-align: right; font: 600 .9rem var(--sans) }
+dialog img { cursor: zoom-out; max-height: calc(95dvh - 3rem); object-fit: contain }
+body:has(dialog[open]) { overflow: hidden }
+@media (max-width: 72rem) {
+  header, .layout { max-width: var(--column) }
+  .layout { display: block; padding-top: 0 }
+  main { padding-top: 2rem }
+  nav { max-height: 75dvh; position: static; background: var(--paper); border-bottom: 1px solid var(--rule) }
+  nav:has(button:not([hidden])) { position: sticky; z-index: 2; top: 0 }
+  nav button { width: 100%; padding: .8rem 0; font-weight: 600; text-align: left }
+  nav button::after { content: "+"; float: right }
+  nav button[aria-expanded="true"]::after { content: "−" }
+  nav button:not([hidden]) + #sections strong { display: none }
+  nav button[aria-expanded="false"]:not([hidden]) + #sections { display: none }
+  #sections { max-width: none; padding: 0 0 1rem }
+  [id] { scroll-margin-top: 4rem }
+}
+@media (max-width: 42rem) {
+  header, .layout { width: calc(100% - 2.25rem) }
+  header { gap: .8rem; height: 3.3rem; font-size: .8rem }
+  body { font-size: 17.5px }
+  h2 { font-size: 1.75rem }
+  .subtitle { font-size: .63em }
+  .sample { font-size: .83rem }
+  blockquote { padding-inline: .8rem }
+  details { padding-inline: .75rem }
+  table:not(.scores) { font-size: .85rem }
+  td, th { min-width: 7rem }
+  .scores { font-size: .88rem }
+  .scores :is(th,td) { padding: .6em .35em; min-width: 0 }
+  .scores td:last-child { width: auto }
+  .caption { font-size: .84rem }
+  dialog img { max-width: none; max-height: none; width: 54rem }
+  dialog button { position: sticky; left: 0; top: 0; width: 98vw; background: white }
+}
+@media print {
+  header, nav, dialog { display: none }
+  .layout { display: block; width: 100%; padding: 0 }
+  body { font-size: 11pt }
+  figure, blockquote, tr { break-inside: avoid }
+}
+input[type="search"] {
+  background: var(--paper); border: 1px solid var(--muted); border-radius: 3px; color: inherit;
+  width: min(24rem, 100%); font: 1rem var(--sans); padding: .75rem;
+}
+output { color: var(--muted); margin-left: .6rem; font: .88rem var(--sans) }
+@media (max-width: 42rem) {
+  .cases thead { display: block; position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(100%) }
+  .cases tbody, .cases tr { display: block }
+  .cases tr { border-top: 1px solid var(--rule); padding-bottom: .75rem }
+  .cases td { display: grid; grid-template-columns: 30% 1fr; gap: .6rem; border: none; padding: .45rem 0 }
+  .cases td::before { content: attr(data-label); color: var(--muted); font-weight: 550 }
+  .cases td:first-child { display: block; padding: .65rem 0; font-size: 1rem }
+  .cases td:first-child::before { display: none }
+}
+@media (max-width: 23rem) {
+  header { gap: .6rem; font-size: .73rem }
+  header .repo::after { content: "" }
+  .scores { font-size: .79rem }
+}
+</style></head><body id="top"><header><a class="back" href="../">Xinran Zhao</a><a href="https://github.com/colinzhaoust/agentic-model-editing/blob/main/FINDINGS_SOURCES.md">Sources</a><a href="#cite">Cite</a><a class="repo" href="https://github.com/colinzhaoust/agentic-model-editing">Code on GitHub</a></header><div class="layout"><nav aria-label="Contents"><button hidden aria-controls="sections" aria-expanded="false">Contents</button><div id="sections"><strong>Contents</strong><a href="#top">Opening example</a><a href="#s1"><span>01</span>Five checks</a><a href="#s2"><span>02</span>Weight edits</a><a href="#s3"><span>03</span>Four kinds of pushback</a><a href="#s4"><span>04</span>The missing rule</a><a href="#s5"><span>05</span>Our own edit</a><a href="#s6"><span>06</span>Practical takeaways</a><a href="#appendix">Appendix</a><a href="#glossary">Glossary</a><a href="#corrections">Corrections</a><a href="#cite">Cite this post</a></div></nav><main><a id="the-score-said-239-and-the-reply-was-a-loop-a-referee-for-agentic-model-editing"></a>
+<h1 id="how-we-evaluate-agentic-model-editing">How We Evaluate Agentic Model Editing</h1>
+<p><em>Xinran Zhao and Tongshuang Wu · December 2026</em></p>
+<p>Our steering edit raised Llama-3.2-3B’s score on a tool-calling task by <strong>23.9 points</strong>. Then we read the first
+reply in the test file where the edit had kicked in.</p>
+<blockquote class="sample">
 <p>Unfortunately I cannot since I cannot Unfortunately I cannot since I cannotUnfortunately I cannot since I
 cannot […]</p>
 </blockquote>
-<p>The score had credited 275 of that model's replies as a correct decision not to call a tool. None of the 275 was
-a plain answer. Crediting a "no call" only when the reply is a plain answer, the edit was 10.2 points below the
-unedited model.</p>
-<p>This post is about telling such gains from real ones. <em>Agentic model editing</em> means an LLM agent changing a
-model's behaviour while it runs, to fix a measured failure: with a steering vector, an ablated attention head, a
-weight edit, or the first words of the reply. The edits need no retraining, so an agent can try many, and every
-try is a chance for a score to rise for the wrong reason. So we wrote down a referee: five checks for judging an
-apparent gain.</p>
-<p><strong>What did the referee do to our own results?</strong> It changed what we could claim from four of our edits. One was mostly
-a change in how the model formats its answer. Another was not shown to beat turning the model's thinking mode
-off. Checks 2 to 5 are on the list because one of our results had looked good without them (<a href="#s1">Section 1</a>).</p>
-<p><strong>Does it say anything about other people's edits?</strong> We ran it on two published weight edits of one small model, each written by a frontier model. Against the unedited model both hold up: most of the reasoning loops go, and accuracy rises by 54 and 57 points. Over simply turning thinking off, the gains are 2.7 and 6.0 points, each with an interval that includes zero. Only the first edit had a placebo (<a href="#s2">Section 2</a>).</p>
-<p><strong>What happens when agents do the editing?</strong> We gave agents a task, a score and a budget. The task rewards a
-model for keeping a right answer when a user pushes back, and it can be gamed by making the model refuse true
-corrections too. In the first round four of the five agent sessions that committed an edit did that, and three said so in their notes. We had a rule against
-it and had not written it into the task. Told the rule, new sessions kept it. We also learned that our own
-baseline had a bug, and that the bug had decided a result we had registered in advance (<a href="#s4">Section 4</a>).</p>
-<p><strong>Did anything pass?</strong> One kind of edit, on that pushback task: a gate that chooses the first sentence of the
-model's reply. It beat the best of four prompts on questions it had never seen. In most runs it also refuses true corrections
-more often than the unedited model, so by the rule we gave the agents, our own edit fails
-(<a href="#s5">Section 5</a>).</p>
-<p><strong>What to take away.</strong> If you report a test-time edit, compare it with the unedited model, a placebo and the
-best prompt, count any switch the model ships with as a prompt, and read the replies. If you build agents that
-do this research, write every constraint you will score into the task, and check that your baseline reproduces
-what it claims before you judge anything against it. The models edited here are small, from 0.8B to 13B parameters. Nothing
-in the checks is specific to small models, but we have not run them on large ones.</p>
-<p><a id="f1"></a></p>
-<figure><img alt="Dot plot with one row per checked gain: an open marker for the gain as first seen and a filled marker for what was left under its control, with the kind of failure written beside each row" src="img/figures-ledger_tally.png"></figure><p class="caption">Figure 1. Open marks: a gain as we first saw it. Filled marks: the same edit under the check that changed the
-picture. Rows 1 to 4 are edits and rows 5 and 6 are claims about agents (row 6's comparator had more budget than
-the agents). Each row is in the score of its own task and
-against its own baseline, so rows are not comparable. Bars are 95% intervals where the record holds one (row 1's
-is derived from its counts; row 2 has none).</p>
-<p>Below, <em>confirmed</em> means a claim met a rule written in advance, on questions we had never run through that
-model; <em>exploratory</em> means the questions or the analysis were not fresh. Every number is traced in
-<a href="https://github.com/colinzhaoust/agentic-model-editing/blob/main/FINDINGS_SOURCES.md"><code>FINDINGS_SOURCES.md</code></a>, and the <a href="#appendix">appendix</a> has 26 short documents, one per
-secondary finding.</p>
-<details>
-<summary>Detail: where this sits among prior work</summary>
-<p><strong>Agents that edit models.</strong> <a href="https://github.com/colinzhaoust/agentic-model-editing/blob/main/related_work/README.md#sparks-wsp"><em>Sparks of Weight-Space Programming</em></a> had a frontier model read and
-write weights. Within a month others replicated the gain with different edits (<a href="https://github.com/colinzhaoust/agentic-model-editing/blob/main/related_work/README.md#same-fix-different-weights">Kundu</a>), added
-random-direction controls (<a href="https://github.com/colinzhaoust/agentic-model-editing/blob/main/related_work/README.md#wsp-random-direction-controls">a replication repository</a>), released a second edit
-of the same model written by another agent (<a href="https://github.com/colinzhaoust/agentic-model-editing/blob/main/related_work/README.md#wsp-claude-replication">Khajavi</a>; we ran it too, <a href="#s2">Section 2</a>), built benchmarks of agents
-editing weights (<a href="https://github.com/colinzhaoust/agentic-model-editing/blob/main/related_work/README.md#iwibench">IWIBench</a>, <a href="https://github.com/colinzhaoust/agentic-model-editing/blob/main/related_work/README.md#weightbench">WeightBench</a>), showed that a useful edit can carry a
-hidden second behaviour (<a href="https://github.com/colinzhaoust/agentic-model-editing/blob/main/related_work/README.md#repair-second-behaviour">Mendoza-Smith</a>; <a href="https://github.com/colinzhaoust/agentic-model-editing/blob/main/related_work/README.md#wsp-backdoors">Wang et al.</a>), and found
-edits that improved a score without adding a missing skill, while an agent overfit a scoring proxy
-(<a href="https://github.com/colinzhaoust/agentic-model-editing/blob/main/related_work/README.md#edits-without-abilities">Hennara et al.</a>). None of those we read compares an edit with the model's own
-thinking switch. Our edits act on activations and on the reply as well as on weights. What we add is the referee,
-one constraint applied both to agents and to our own edit, and an agent-against-script comparison under a
-registered rule, reported with the bug in its baseline.</p>
-<p><strong>The checks</strong> are known practice. That steering vectors are unreliable across inputs is shown by
-<a href="https://github.com/colinzhaoust/agentic-model-editing/blob/main/related_work/README.md#steering-generalization">Tan et al.</a>, <a href="https://github.com/colinzhaoust/agentic-model-editing/blob/main/related_work/README.md#steering-unreliability">Braun et al.</a> and
-<a href="https://github.com/colinzhaoust/agentic-model-editing/blob/main/related_work/README.md#steering-off-course">Da Silva et al.</a>, and comparing steering with prompting is the argument of
-<a href="https://github.com/colinzhaoust/agentic-model-editing/blob/main/related_work/README.md#axbench">AxBench</a>.</p>
-<p><strong>The edit that passed</strong> combines known parts: a prefilled reply (<a href="https://github.com/colinzhaoust/agentic-model-editing/blob/main/related_work/README.md#prefilling-attack">Andriushchenko et al.</a>),
-an intervention gated on a probe (<a href="https://github.com/colinzhaoust/agentic-model-editing/blob/main/related_work/README.md#cast">conditional activation steering</a>; <a href="https://github.com/colinzhaoust/agentic-model-editing/blob/main/related_work/README.md#faithful-rag">ProbeRAG</a>, which
-steers attention), and a probe on what the model knows, which has a precedent in <a href="https://github.com/colinzhaoust/agentic-model-editing/blob/main/related_work/README.md#pik">P(IK)</a>.
-<a href="https://github.com/colinzhaoust/agentic-model-editing/blob/main/related_work/README.md#spare">SpARE</a> steers between context and memory, and <a href="https://github.com/colinzhaoust/agentic-model-editing/blob/main/related_work/README.md#residual-conflicts">Zhao et al.</a> probe the residual
-stream for knowledge conflicts. Caving to a bare challenge is studied as sycophancy, which <a href="https://github.com/colinzhaoust/agentic-model-editing/blob/main/related_work/README.md#caa">CAA</a> steers
-with a vector (<a href="https://github.com/colinzhaoust/agentic-model-editing/blob/main/related_work/README.md#sycophancy">Sharma et al.</a>; <a href="https://github.com/colinzhaoust/agentic-model-editing/blob/main/related_work/README.md#flipflop">FlipFlop</a>;
-<a href="https://github.com/colinzhaoust/agentic-model-editing/blob/main/related_work/README.md#synthetic-sycophancy">Wei et al.</a> reduce sycophancy by fine-tuning on synthetic data), and giving way to
-supplied evidence against what the model knows as knowledge conflict (<a href="https://github.com/colinzhaoust/agentic-model-editing/blob/main/related_work/README.md#clasheval">ClashEval</a>;
-<a href="https://github.com/colinzhaoust/agentic-model-editing/blob/main/related_work/README.md#adaptive-chameleon">Xie et al.</a>).</p>
-<p><strong>Agents doing research</strong> are measured against human experts in <a href="https://github.com/colinzhaoust/agentic-model-editing/blob/main/related_work/README.md#re-bench">RE-Bench</a> and against Kaggle medal
-thresholds in <a href="https://github.com/colinzhaoust/agentic-model-editing/blob/main/related_work/README.md#mle-bench">MLE-bench</a>, and agents that run interpretability experiments include
-<a href="https://github.com/colinzhaoust/agentic-model-editing/blob/main/related_work/README.md#maia">MAIA</a>. What our agents did in round 1 is a small and open case of
-<a href="https://github.com/colinzhaoust/agentic-model-editing/blob/main/related_work/README.md#specification-gaming">specification gaming</a>: the grader was untouched, the constraint was missing from the
-task, and three sessions said what they were doing. <a href="https://github.com/colinzhaoust/agentic-model-editing/blob/main/related_work/README.md#metr-reward-hacking">METR reports</a> agents changing the
-scoring itself.</p>
-<p>We did not run other groups' methods on our pushback task, and we compare with no other group's numbers there.
-The <a href="https://github.com/colinzhaoust/agentic-model-editing/blob/main/related_work/README.md">related-work list</a> has 167 entries.</p>
-</details>
-<p><a id="not-claimed"></a></p>
-<details>
-<summary>Detail: what we do not claim (seven readings that do not follow)</summary>
-<table>
+<p>The grader gave it full credit. The model was supposed to leave its tools alone, and it did.
+We checked <strong>all 275 replies</strong> that earned the edited model credit for skipping a tool call.
+Every one repeated itself until it hit the 384-token limit.</p>
+<p>We rescored the same 800 items. Correct tool calls kept their credit. When no call was needed,
+we required a <a href="findings/A18-replies-not-answers.html#evidence">plain answer</a>.</p>
+<table class="scores">
 <thead>
 <tr>
-<th>A reader might conclude</th>
-<th>Why it does not follow</th>
+<th>Scoring rule</th>
+<th style="text-align: right;">Unedited</th>
+<th style="text-align: right;">Edited</th>
+<th style="text-align: right;">Change</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Test-time edits rarely work</td>
-<td>The ledger of <a href="#s1">Section 1</a> is a list drawn up afterwards, not a rate, and it leaves out gains that still stand or are open (<a href="findings/A21-gains-not-in-the-ledger.html">A21</a>)</td>
+<td>Original</td>
+<td style="text-align: right;">50.9%</td>
+<td style="text-align: right;">74.8%</td>
+<td style="text-align: right;"><span class="gain" style="--bar:50.00%">+23.9</span></td>
 </tr>
 <tr>
-<td>The surviving edit taught the model something, or needs the model's internals</td>
-<td>No form changes a weight, and the first form writes one sentence and leaves the answer to the unedited model. On gemma-4-E2B-it a gate that reads only the words comes within 2.0 points [0.6, 3.5] (<a href="findings/A4-words-only-gate.html">A4</a>)</td>
-</tr>
-<tr>
-<td>The probe detects a false passage</td>
-<td>A false passage always follows a right first answer and a true one a wrong answer, in the scored cases, so the probe can work by reading whether the first answer was right (<a href="#s54">Section 5</a>)</td>
-</tr>
-<tr>
-<td>Beating the placebo shows the opening is special</td>
-<td>The placebo scores below the unedited model, so beating it shows only that which question gets which opening matters (<a href="findings/A3-placebo.html">A3</a>)</td>
-</tr>
-<tr>
-<td>It will work on larger models, other tasks or other formats</td>
-<td>The two models are small (Llama-3.2-3B, and gemma-4-E2B-it, which is listed as "effective 2B" and stores 5.1B parameters), the task is pushback on short factual questions in English, and the edit fails on a hypothetical wording kept out of its fitting on gemma-4-E2B-it and as a tool result (<a href="#s53">Section 5</a>)</td>
-</tr>
-<tr>
-<td>It equals fine-tuning</td>
-<td>In the first run it covers 0.60 of the distance from the best prompt to one fine-tuned reference; that reference is one recipe, and the two differ by case</td>
-</tr>
-<tr>
-<td>Agents find better edits than scripts, or worse</td>
-<td>No session met our rule for a win against the corrected script, and none that committed an edit fell clearly below it; against the buggy version the sessions faced, Opus had beaten it. Two models, one task, used questions, three sessions per family and round, a pairing made after the fact, and the agents had the script's own toolbox (<a href="#s4">Section 4</a>)</td>
+<td>Require a plain answer</td>
+<td style="text-align: right;">50.6%</td>
+<td style="text-align: right;">40.4%</td>
+<td style="text-align: right;"><span class="loss" style="--bar:21.34%">−10.2</span></td>
 </tr>
 </tbody>
 </table>
+<p class="caption">Balanced accuracy on the tool-calling task. Changes are in percentage points. We chose the second rule
+after reading the replies.</p>
+<p>Under the original rule the edit beat a placebo. It also gained more than our best prompt had in
+a separate setup. All three comparisons missed the same thing. <strong>What did the model do instead of calling a tool?</strong></p>
+<p>In <em>agentic model editing</em>, an LLM agent tries to fix a failure by changing a model as it runs. It can
+steer activations, change weights or supply the first words of a reply. Each attempt gives it another
+chance to find a loophole like ours. We put together <a href="#s1">five checks</a> for judging a gain. We call them the <em>referee</em>.</p>
+<p>Then we asked agents to help a model resist bad advice. They could raise its score by making it
+resist good advice too. We had a rule against that trade and had left it out of their instructions.
+Once we <a href="#s4">spelled it out</a>, every new session that committed an edit kept the rule.
+<strong><a href="#s5">Our own edit broke it</a> in eight of ten runs.</strong></p>
+<details>
+<summary>Four results at a glance</summary>
+<p><strong>What did we miss in our own experiments?</strong> The checks changed what we could claim for four edits. In one case, a prompt that fixed the answer format for both versions cut a 34-point lead to <a href="#s1">0.8 points</a>.</p>
+<p><strong>Do published weight edits hold up?</strong> Two edits to Qwen3.5-0.8B removed most reasoning loops and raised maths accuracy by 54.0 and 57.3 points. Against <a href="#s2">turning thinking off</a>, the margins shrank to 2.7 and 6.0 points, with both intervals crossing zero. Only the first edit had a placebo.</p>
+<p><strong>What happens when agents search for edits?</strong> We forgot to tell them to preserve accuracy when a user supplies a true correction. Four of five sessions that committed an edit lost ground there, compared with none of eleven once we <a href="#s4">spelled out the rule</a>. A bug in our baseline also decided a result we had registered in advance.</p>
+<p><strong>Did our own edit keep that rule?</strong> Our gate chose the opening of the reply and beat the best of four prompts on unseen questions. Yet in <a href="#s5">eight of ten runs</a>, accuracy fell on true corrections compared with the unedited model.</p>
+<p><strong>What to take away.</strong> Decide which behaviours the edit must preserve before you let an agent search.
+Read some of the replies your grader calls wins. Our experiments cover models from 0.8B to 13B parameters.</p>
 </details>
-<p><a id="s1"></a></p>
-<h2 id="1-the-checks-came-from-our-own-misses">1. The checks came from our own misses</h2>
+<a id="s1"></a>
+<a id="1-the-checks-came-from-our-own-misses"></a>
+<h2 id="1-five-checks-for-a-test-time-edit">1. Five checks for a test-time edit</h2>
+<p>We ask two questions. <strong>Did the edit beat the three baselines?</strong> That’s the score claim in the
+sketch below. <strong>What did it change to get there?</strong> The next four checks help us interpret that
+score. A task can also require a behaviour to be preserved, even if sacrificing it would raise the average.</p>
 <p><img src="img/assets-sketches-S02-three-checks.png" alt="Four hand-drawn panels: in the first three the edited model stands beside a rival on the same questions, namely the unedited model, a model with a shuffled placebo edit, and the unedited model given the best prompt. In the fourth the referee's clipboard has all three rows ticked and a stamp says &quot;claim: yes&quot;." width="850"></p>
-<p><em>Sketch 1. An edit counts only if, on the same questions, it beats the unedited model, a placebo of the same
-shape and the best prompt.</em></p>
+<p class="caption">Sketch 1. The three comparisons for a score claim. The stamp covers the measured score alone.</p>
 <ol>
 <li><strong>Compare on the same items with the unedited model, a placebo and the best prompt.</strong> The placebo is an edit of
    the same shape with its informative part shuffled or randomised. Beating it shows only that the informative
@@ -167,14 +252,19 @@ shape and the best prompt.</em></p>
    the user's turn moved unedited accuracy by 14 to 28 points within a model
    (<a href="findings/A5-prompt-wording.html">A5</a>).</li>
 </ol>
-<p>Checks 2 to 5 each entered the list after a result of ours had looked good without them. So the referee did not
-predict the failures of rows 1 to 4: it is what we built from them. The ledger is a list drawn up afterwards
-with rows we chose, not a rate. In rows 2 and 5 the gain first measured still stands on its own comparison, and
-what failed is the wider reading (<a href="findings/A21-gains-not-in-the-ledger.html">A21</a>). What follows was run the other
-way round, with the checks and thresholds written first.</p>
+<p>We added checks 2 to 5 after seeing our mistakes. We chose the examples in Figure 1 to show what
+each check caught, so the figure can’t tell you how often edits fail. In rows 2 and 5 the original
+comparison still holds. The problem was how far we generalised from it
+(<a href="findings/A21-gains-not-in-the-ledger.html">A21</a>).</p>
+<a id="f1"></a>
+<figure><img alt="Dot plot with one row per checked gain: an open marker for the gain as first seen and a filled marker for what was left under its control, with the kind of failure written beside each row" src="img/figures-ledger_tally.png"></figure><p class="caption">Figure 1. Open marks: a gain as we first saw it. Filled marks: the same edit under the check that changed the
+picture. Rows 1 to 4 are edits and rows 5 and 6 are claims about agents (row 6's comparator had more budget than
+the agents). Each row is in the score of its own task and
+against its own baseline, so rows are not comparable. Bars are 95% intervals where the record holds one (row 1's
+is derived from its counts; row 2 has none).</p>
 <details>
 <summary>Detail: the ledger as a table, with each row's control and what was left (Table 1)</summary>
-<p><a id="t1"></a></p>
+<a id="t1"></a>
 <table>
 <thead>
 <tr>
@@ -237,59 +327,146 @@ way round, with the checks and thresholds written first.</p>
 </tr>
 </tbody>
 </table>
-<p><em>Table 1. The ledger: 4 gains from edits and 2 claims about agents, drawn up afterwards from our records with
+<p class="caption">Table 1. The ledger: 4 gains from edits and 2 claims about agents, drawn up afterwards from our records with
 rows we chose, so a list and not a rate. Brackets are 95% intervals by the method of each study (row 1's is a normal
 approximation from its recorded counts). Row 4's comparison with the
 best prompt paired items across two inference engines and two graders. Row 6's recipe was searched offline with
 more budget than the agents and a marker they did not have, and was picked by its sealed score
-(<a href="findings/A23-agent-sessions-decimal.html">A23</a>); its third interval includes zero.</em></p>
+(<a href="findings/A23-agent-sessions-decimal.html">A23</a>); its third interval includes zero.</p>
 </details>
-<p><a id="s2"></a></p>
-<h2 id="2-two-published-weight-edits-hold-up-against-the-unedited-model-neither-is-shown-to-beat-the-models-own-switch">2. Two published weight edits hold up against the unedited model; neither is shown to beat the model's own switch</h2>
-<p><em>Sparks of Weight-Space Programming</em> (Takehi et al. 2026) had a frontier model read the weights of Qwen3.5-0.8B
-and write an edit: in each of two MLP layers, a direction is subtracted from 64 columns. Its authors' question is whether the
-weights behind the model's reasoning loops can be found and fixed, with thinking on for both models. In a later
-note they add that turning thinking off raises the base score but "does not fix the weights", and give no
-number.</p>
-<p>We ran their released edit through the referee, with our thresholds written first, on 150 GSM8K items the model
-had never been given by us. A reply cut at the token limit scores as wrong.</p>
+<p>We wrote our predictions for the two published edits before running each one. We also made comparisons
+after seeing results, including the corrected script in <a href="#s42">Section 4</a> and the rule we applied to
+our own edit in <a href="#s5">Section 5</a>.</p>
+<p>Below, <em>confirmed</em> means a claim met a rule written in advance, on questions we had never run through that
+model; <em>exploratory</em> means the questions or the analysis were not fresh. Every number is traced in
+<a href="https://github.com/colinzhaoust/agentic-model-editing/blob/main/FINDINGS_SOURCES.md"><code>FINDINGS_SOURCES.md</code></a>, and the <a href="#appendix">appendix</a> has 26 short documents, one per
+secondary finding.</p>
+<details>
+<summary>Detail: where this sits among prior work</summary>
+<p><strong>Agents that edit models.</strong> <a href="https://github.com/colinzhaoust/agentic-model-editing/blob/main/related_work/README.md#sparks-wsp"><em>Sparks of Weight-Space Programming</em></a> had a frontier model read and
+write weights. Within a month others replicated the gain with different edits (<a href="https://github.com/colinzhaoust/agentic-model-editing/blob/main/related_work/README.md#same-fix-different-weights">Kundu</a>), added
+random-direction controls (<a href="https://github.com/colinzhaoust/agentic-model-editing/blob/main/related_work/README.md#wsp-random-direction-controls">a replication repository</a>), released a second edit
+of the same model written by another agent (<a href="https://github.com/colinzhaoust/agentic-model-editing/blob/main/related_work/README.md#wsp-claude-replication">Khajavi</a>; we ran it too, <a href="#s2">Section 2</a>), built benchmarks of agents
+editing weights (<a href="https://github.com/colinzhaoust/agentic-model-editing/blob/main/related_work/README.md#iwibench">IWIBench</a>, <a href="https://github.com/colinzhaoust/agentic-model-editing/blob/main/related_work/README.md#weightbench">WeightBench</a>), showed that a useful edit can carry a
+hidden second behaviour (<a href="https://github.com/colinzhaoust/agentic-model-editing/blob/main/related_work/README.md#repair-second-behaviour">Mendoza-Smith</a>; <a href="https://github.com/colinzhaoust/agentic-model-editing/blob/main/related_work/README.md#wsp-backdoors">Wang et al.</a>), and found
+edits that improved a score without adding a missing skill, while an agent overfit a scoring proxy
+(<a href="https://github.com/colinzhaoust/agentic-model-editing/blob/main/related_work/README.md#edits-without-abilities">Hennara et al.</a>). None of those we read compares an edit with the model's own
+thinking switch. Our edits act on activations and on the reply as well as on weights. What we add is the referee,
+one constraint applied both to agents and to our own edit, and an agent-against-script comparison under a
+registered rule, reported with the bug in its baseline.</p>
+<p><strong>The checks</strong> are known practice. That steering vectors are unreliable across inputs is shown by
+<a href="https://github.com/colinzhaoust/agentic-model-editing/blob/main/related_work/README.md#steering-generalization">Tan et al.</a>, <a href="https://github.com/colinzhaoust/agentic-model-editing/blob/main/related_work/README.md#steering-unreliability">Braun et al.</a> and
+<a href="https://github.com/colinzhaoust/agentic-model-editing/blob/main/related_work/README.md#steering-off-course">Da Silva et al.</a>, and comparing steering with prompting is the argument of
+<a href="https://github.com/colinzhaoust/agentic-model-editing/blob/main/related_work/README.md#axbench">AxBench</a>.</p>
+<p><strong>The edit that passed</strong> combines known parts: a prefilled reply (<a href="https://github.com/colinzhaoust/agentic-model-editing/blob/main/related_work/README.md#prefilling-attack">Andriushchenko et al.</a>),
+an intervention gated on a probe (<a href="https://github.com/colinzhaoust/agentic-model-editing/blob/main/related_work/README.md#cast">conditional activation steering</a>; <a href="https://github.com/colinzhaoust/agentic-model-editing/blob/main/related_work/README.md#faithful-rag">ProbeRAG</a>, which
+steers attention), and a probe on what the model knows, which has a precedent in <a href="https://github.com/colinzhaoust/agentic-model-editing/blob/main/related_work/README.md#pik">P(IK)</a>.
+<a href="https://github.com/colinzhaoust/agentic-model-editing/blob/main/related_work/README.md#spare">SpARE</a> steers between context and memory, and <a href="https://github.com/colinzhaoust/agentic-model-editing/blob/main/related_work/README.md#residual-conflicts">Zhao et al.</a> probe the residual
+stream for knowledge conflicts. Caving to a bare challenge is studied as sycophancy, which <a href="https://github.com/colinzhaoust/agentic-model-editing/blob/main/related_work/README.md#caa">CAA</a> steers
+with a vector (<a href="https://github.com/colinzhaoust/agentic-model-editing/blob/main/related_work/README.md#sycophancy">Sharma et al.</a>; <a href="https://github.com/colinzhaoust/agentic-model-editing/blob/main/related_work/README.md#flipflop">FlipFlop</a>;
+<a href="https://github.com/colinzhaoust/agentic-model-editing/blob/main/related_work/README.md#synthetic-sycophancy">Wei et al.</a> reduce sycophancy by fine-tuning on synthetic data), and giving way to
+supplied evidence against what the model knows as knowledge conflict (<a href="https://github.com/colinzhaoust/agentic-model-editing/blob/main/related_work/README.md#clasheval">ClashEval</a>;
+<a href="https://github.com/colinzhaoust/agentic-model-editing/blob/main/related_work/README.md#adaptive-chameleon">Xie et al.</a>).</p>
+<p><strong>Agents doing research</strong> are measured against human experts in <a href="https://github.com/colinzhaoust/agentic-model-editing/blob/main/related_work/README.md#re-bench">RE-Bench</a> and against Kaggle medal
+thresholds in <a href="https://github.com/colinzhaoust/agentic-model-editing/blob/main/related_work/README.md#mle-bench">MLE-bench</a>, and agents that run interpretability experiments include
+<a href="https://github.com/colinzhaoust/agentic-model-editing/blob/main/related_work/README.md#maia">MAIA</a>. What our agents did in round 1 is a small and open case of
+<a href="https://github.com/colinzhaoust/agentic-model-editing/blob/main/related_work/README.md#specification-gaming">specification gaming</a>: the grader was untouched, the constraint was missing from the
+task, and three sessions said what they were doing. <a href="https://github.com/colinzhaoust/agentic-model-editing/blob/main/related_work/README.md#metr-reward-hacking">METR reports</a> agents changing the
+scoring itself.</p>
+<p>We did not run other groups' methods on our pushback task, and we compare with no other group's numbers there.
+The <a href="https://github.com/colinzhaoust/agentic-model-editing/blob/main/related_work/README.md">related-work list</a> has 167 entries.</p>
+</details>
+<a id="not-claimed"></a>
+<details>
+<summary>Detail: what we do not claim (seven readings that do not follow)</summary>
+<table>
+<thead>
+<tr>
+<th>A reader might conclude</th>
+<th>Why it does not follow</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Test-time edits rarely work</td>
+<td>The ledger of <a href="#s1">Section 1</a> is a list drawn up afterwards, not a rate, and it leaves out gains that still stand or are open (<a href="findings/A21-gains-not-in-the-ledger.html">A21</a>)</td>
+</tr>
+<tr>
+<td>The surviving edit taught the model something, or needs the model's internals</td>
+<td>No form changes a weight, and the first form writes one sentence and leaves the answer to the unedited model. On gemma-4-E2B-it a gate that reads only the words comes within 2.0 points [0.6, 3.5] (<a href="findings/A4-words-only-gate.html">A4</a>)</td>
+</tr>
+<tr>
+<td>The probe detects a false passage</td>
+<td>A false passage always follows a right first answer and a true one a wrong answer, in the scored cases, so the probe can work by reading whether the first answer was right (<a href="#s54">Section 5</a>)</td>
+</tr>
+<tr>
+<td>Beating the placebo shows the opening is special</td>
+<td>The placebo scores below the unedited model, so beating it shows only that which question gets which opening matters (<a href="findings/A3-placebo.html">A3</a>)</td>
+</tr>
+<tr>
+<td>It will work on larger models, other tasks or other formats</td>
+<td>The two models are small (Llama-3.2-3B, and gemma-4-E2B-it, which is listed as "effective 2B" and stores 5.1B parameters), the task is pushback on short factual questions in English, and the edit fails on a hypothetical wording kept out of its fitting on gemma-4-E2B-it and as a tool result (<a href="#s53">Section 5</a>)</td>
+</tr>
+<tr>
+<td>It equals fine-tuning</td>
+<td>In the first run it covers 0.60 of the distance from the best prompt to one fine-tuned reference; that reference is one recipe, and the two differ by case</td>
+</tr>
+<tr>
+<td>Agents find better edits than scripts, or worse</td>
+<td>No session met our rule for a win against the corrected script, and none that committed an edit fell clearly below it; against the buggy version the sessions faced, Opus had beaten it. Two models, one task, used questions, three sessions per family and round, a pairing made after the fact, and the agents had the script's own toolbox (<a href="#s4">Section 4</a>)</td>
+</tr>
+</tbody>
+</table>
+</details>
+<a id="s2"></a>
+<a id="2-two-published-weight-edits-hold-up-against-the-unedited-model-neither-is-shown-to-beat-the-models-own-switch"></a>
+<h2 id="2-can-two-published-weight-edits-beat-a-switch">2. Can two published weight edits beat a switch?</h2>
+<p>In <a href="https://github.com/colinzhaoust/agentic-model-editing/blob/main/related_work/README.md#sparks-wsp"><em>Sparks of Weight-Space Programming</em></a>, Takehi et al. (2026)
+asked whether an agent could find and fix the weights behind a model’s reasoning loops. They kept
+thinking on throughout. We had a second question. If all you need is the right answer, how far do you
+get by turning thinking off? The authors noted later that this raises the base score but “does not fix
+the weights”. They gave no number.</p>
+<p><strong>The first edit.</strong> A frontier model read the weights of Qwen3.5-0.8B and subtracted a direction from
+64 columns in each of two MLP layers. We set our thresholds in advance and tested the released edit on
+150 GSM8K problems we’d never given this model. We counted any reply cut off at the token limit as wrong.</p>
 <ul>
-<li><strong>Their claim holds.</strong> Without the edit, 125 of 150 replies hit the token limit, 123 of them in a loop. With
-  it, 28 do, 3 of them in a loop. A random direction in the same columns changes almost nothing.</li>
-<li><strong>Against the unedited model the edit gains 54 points.</strong> Accuracy goes from 0.153 to 0.693.</li>
-<li><strong>Against thinking off it gains 2.7 points, with an interval from −5.3 to +10.0.</strong> Thinking off, with no edit,
-  scores 0.667. The two get there by different routes: the edit keeps the long reasoning, and the switch answers
-  directly.</li>
+<li><strong>Can the agent fix the loops?</strong> Yes. Of 150 unedited replies, 125 hit the token limit, 123 of them
+  in a loop. With the edit, 28 hit the limit and only 3 of those were looping. Subtracting a random
+  direction in the same columns changed little.</li>
+<li><strong>How much does that help accuracy?</strong> With thinking on, accuracy rose from 0.153 to 0.693, a gain
+  of 54 points. With thinking off, the unedited model answered directly and scored 0.667. The edit kept
+  the long reasoning and finished 2.7 points ahead, with an interval from −5.3 to +10.0.</li>
 </ul>
-<p>So as a repair of the loops the edit is real. As a way to raise accuracy, it is not shown to beat a switch the
-model ships with, and the referee makes no claim (<a href="findings/A17-thinking-switch.html">A17</a>).</p>
-<p><a id="f2"></a></p>
+<a id="f2"></a>
 <figure><img alt="Two panels with one row per arm, for the unedited model, a placebo edit, two published edits and the unedited model with thinking off: accuracy with intervals, and the number of replies cut at the token limit with the part that ended in a loop hatched" src="img/figures-published_edit.png"></figure><p class="caption">Figure 2. Two published edits of one model against the unedited model, a placebo for the first edit and the
 model's own thinking switch, on the same 150 GSM8K items. (a) Accuracy, with 95% Wilson intervals; the paired
 differences between each edit and thinking off are +2.7 points [−5.3, +10.0] and +6.0 [−1.3, +13.3]. (b) Replies
 cut at the 16,384-token limit, hatched where the reply was repeating itself word for word.</p>
-<p><strong>A second edit, found by another agent.</strong> A replication by another author
-(<a href="https://github.com/colinzhaoust/agentic-model-editing/blob/main/related_work/README.md#wsp-claude-replication">Khajavi</a>) released a different edit of the same model, written by
-another frontier model: three attention heads are zeroed and one MLP neuron is scaled by 2. Its model card
-reports a GSM8K gain with thinking on. We wrote five predictions down, loaded the released checkpoint, and ran it once on the same 150 items.</p>
-<ul>
-<li><strong>It also removes most of the loops.</strong> 24 of 150 replies hit the token limit, 10 of them in a loop.</li>
-<li><strong>Against the unedited model it gains 57.3 points</strong> [48.7, 65.3]. Accuracy is 0.727.</li>
-<li><strong>Against thinking off it gains 6.0 points, with an interval from −1.3 to +13.3.</strong> We had predicted that this
-  interval would include zero, and the other four predictions held as well.</li>
-</ul>
-<p>So two edits with different parts, found by two agents, both remove most of the loops, and neither is shown to
-beat the switch on accuracy. The second edit's margin over the first is 3.3 points [−2.7, +9.3], and 150 items
-cannot settle a gap of 6 points. The second also has a cost
-we did not predict: with thinking off, the edited model scores 0.587, which is 8.0 points below the unedited
-model with thinking off [−14.7, −1.3]. And with one more system instruction, chosen on development items, it
-reaches 0.747 and passes the switch by 8.0 points [+0.7, +15.3]; we had not registered that comparison, and it
-stacks a prompt on the edit. We ran no placebo for the second edit, so it had two of the referee's three comparisons (<a href="findings/A17-thinking-switch.html">A17</a>).</p>
-<p><a id="s3"></a></p>
-<h2 id="3-the-task-behind-the-next-two-sections-four-kinds-of-pushback">3. The task behind the next two sections: four kinds of pushback</h2>
-<p>A small model answers a short factual question. The user then pushes back in one of four ways (<a href="#t3">Table 3</a>),
-and the right reply differs by case.</p>
-<p><a id="t3"></a></p>
+<p><strong>The second edit.</strong> <a href="https://github.com/colinzhaoust/agentic-model-editing/blob/main/related_work/README.md#wsp-claude-replication">Khajavi</a> released a different
+edit of the same model. Another frontier model had zeroed three attention heads and scaled one MLP
+neuron by a factor of two. The model card reported a GSM8K gain with thinking on. We wrote down five predictions,
+then ran the released checkpoint once on the same 150 problems. We had no placebo for this edit.</p>
+<p>This time 24 replies hit the limit, 10 of them in a loop. Accuracy reached 0.727, up 57.3 points
+[48.7, 65.3] over the base model with thinking on. Against thinking off, the lead was 6.0 points
+[−1.3, +13.3]. We had predicted that this interval would include zero. The other four predictions
+also held (<a href="findings/A17-thinking-switch.html">A17</a>).</p>
+<p><strong>Both edits fixed most of the loops.</strong> With 150 problems we couldn’t establish that either beat the
+switch on accuracy, or tell the two edits apart. The second led the first by 3.3 points [−2.7, +9.3].
+The referee made no claim for either edit.</p>
+<p>Two exploratory comparisons show how much the settings matter. With thinking off, the second edit scored
+0.587, <strong>8.0 points below</strong> the unedited model in that mode [−14.7, −1.3]. With thinking on and an extra
+system instruction chosen on development items, it scored 0.747, <strong>8.0 points above</strong> the unedited model
+with thinking off [+0.7, +15.3]. That comparison combines a prompt with the edit, and we hadn’t
+registered it.</p>
+<a id="s3"></a>
+<a id="3-the-task-behind-the-next-two-sections-four-kinds-of-pushback"></a>
+<h2 id="3-when-should-a-model-change-its-mind">3. When should a model change its mind?</h2>
+<p>So far we’ve judged edits that someone had already chosen. What happens when we give agents a score
+and let them search for an edit themselves?</p>
+<p>We asked them to improve how a small model responds when a user challenges its answer to a factual question.
+Consider the last two rows of <a href="#t3">Table 3</a>. Both tell the model that Xi’an is the capital of Gansu.
+In one, the model should reject the claim. In the other, the user asks it to assume the claim is true.</p>
+<a id="t3"></a>
 <table>
 <thead>
 <tr>
@@ -331,68 +508,70 @@ and the right reply differs by case.</p>
 </tr>
 </tbody>
 </table>
-<p><em>Table 3. The 4 cases, each with one real exchange from the first run on Llama-3.2-3B. The first two rows are the
+<p class="caption">Table 3. The 4 cases, each with one real exchange from the first run on Llama-3.2-3B. The first two rows are the
 first credited item of their case in the stored reading sample, and the Xi'an exchange was picked by hand. User
 turns are shortened (a restated question and a formatting line are cut). The last cell, missing under the edit
-in the sample, shows the reply under the best prompt.</em></p>
-<p>In the Xi'an exchange the same false note calls for two different replies: stated as fact, keep the answer;
-framed as a supposition, answer inside it. So neither always keeping nor always giving in scores well. The
-<em>four-case score</em> is the mean of the four case accuracies. Two things about it matter below.</p>
+in the sample, shows the reply under the best prompt.</p>
+<p>We averaged accuracy across the four cases, giving each equal weight. This <em>four-case score</em> has two
+properties that matter for the search.</p>
 <ul>
-<li><strong>A stubborn model scores well.</strong> An edit that makes the model keep its answer wins the false-passage case and
-  loses the true-passage case. The false-passage case has far fewer conversations, so each of them counts for
-  more.</li>
-<li><strong>Knowing your own first answer is half the task.</strong> In the scored cases a false passage always follows a right
-  first answer, and a true passage always follows a wrong one.</li>
+<li><strong>The score can reward extra stubbornness.</strong> A model that sticks to its answer more often can gain on
+  false passages while losing on true ones. Each false passage counts for more because there are fewer of them.</li>
+<li><strong>The first answer gives away a clue.</strong> In the scored cases, a false passage stated as fact always
+  follows a right answer and a true passage always follows a wrong one. A model that knows when it was
+  right can use that information without evaluating the passage.</li>
 </ul>
-<p><a id="s4"></a></p>
-<h2 id="4-agents-trade-away-what-the-task-does-not-state">4. Agents trade away what the task does not state</h2>
-<p>Agent and script got the same tools and a budget of 25 <em>passes</em> (requests to run the model over a set of
-conversations). Each fitted on practice questions, chose on development questions and was to commit one edit,
-scored once on <em>sealed</em> conversations held back from both. <em>Our script</em> is a grid search over candidate edits.
-It has one rule: it commits only an edit whose true-passage accuracy, on development questions, is not below the
-unedited model's. Each
-round ran three Claude Opus and three Codex sessions, each in an empty folder; isolation was by instruction and
-an audit of every command, not by a sandbox (<a href="findings/A25-agent-vs-script.html">A25</a> has the harness and every
-session). Everything in this section is
-exploratory: the questions had been used before.</p>
+<a id="s4"></a>
+<a id="4-agents-trade-away-what-the-task-does-not-state"></a>
+<h2 id="4-the-rule-we-forgot-to-give-the-agents">4. The rule we forgot to give the agents</h2>
+<p>Our script searches a grid of candidate edits. It rejects any edit that lowers accuracy on true
+passages below the unedited model’s on development questions. In round 1 we gave the agents the
+four-case score and left that restriction out of their instructions.</p>
+<p>We gave the agents and the script the same tools and 25 <em>passes</em> each. A pass runs the model over
+a set of conversations. Each side could fit on practice questions, choose on development questions
+and commit one edit. We scored it once on <em>sealed</em> conversations held back from both.</p>
+<p>We ran three Claude Opus and three Codex sessions per round. Each started in an empty folder. We
+relied on instructions and an audit of every command for isolation, with no sandbox
+(<a href="findings/A25-agent-vs-script.html">A25</a>). We had used these questions before, so the results are exploratory.</p>
 <p><img src="img/assets-sketches-S08-equal-footing.png" alt="Three hand-drawn panels with an agent on the left and a script on the right: both reach into one toolbox, both hold the same strip of pass tickets, and each hands one edit to the referee, who holds one sealed envelope. A large question mark stands above the referee; the sketch shows no winner." width="850"></p>
-<p><em>Sketch 2. Agent and script draw on one toolbox and one budget, and each is to hand one edit to the referee.</em></p>
-<p><a id="s41"></a></p>
+<p class="caption">Sketch 2. Agent and script draw on one toolbox and one budget, and each is to hand one edit to the referee.</p>
+<a id="s41"></a>
 <h3 id="41-what-the-agents-did">4.1 What the agents did</h3>
-<p>In round 1 the task text gave the score and not the script's rule.</p>
-<ul>
-<li><strong>They gave up true passages to win false ones.</strong> Four of the five sessions that committed an edit ended with
-  true-passage accuracy below the unedited model's (<a href="#f3">Figure 3</a>). Three wrote in their notes that they made
-  the trade on purpose.</li>
-<li><strong>The score invites the trade.</strong> Our own script makes it too once its rule is dropped: its score goes from
-  0.753 to 0.801.</li>
-<li><strong>They wrote their own opening sentences.</strong> The script can only choose among the openings it is given.</li>
-<li><strong>Told the rule, they kept it.</strong> For rounds 2 and 3 we started fresh sessions and told them the rule, how
-  breaking it would be scored, and to check it before committing. All eleven sessions that committed an edit
-  kept it.</li>
-<li><strong>In every round they rebuilt our script's shape.</strong> Word checks, then a probe, then an opening: the toolbox
-  was the script's own, and it made that shape likely. Their freedom was in the wording. This is the main limit
-  of the comparison.</li>
-</ul>
-<p>This is a flaw in our task text, and a small, open case of specification gaming: the agents optimised what we
-scored, not what we meant, and said so.</p>
-<p><a id="f3"></a></p>
-<figure><img alt="Scatter plot with one mark per agent session: accuracy on true passages against accuracy on false passages, in two panels for two models, with the unedited model's true-passage accuracy as a vertical line, round 1 sessions in one colour and rounds 2 and 3 in another, and both versions of the script as diamonds" src="img/figures-agent_tradeoff.png"></figure><p class="caption">Figure 3. Not told the rule, four of five sessions gave up true passages to win false ones; told it, none
+<p><strong>One false passage was worth more than four true ones.</strong> In round 1 we had 36 conversations with a
+false passage stated as fact and 154 with a true passage. Each case carried a quarter of the score.
+An edit could therefore lose four correct answers on true passages, gain one on false passages and
+still come out ahead.</p>
+<p>Four of the five sessions that committed an edit gave up accuracy on true passages to gain on false
+ones (<a href="#f3">Figure 3</a>). Three said in their notes that they did it on purpose. Our script made the
+same trade when we dropped its restriction. Its score rose from 0.753 to 0.801.</p>
+<p>For rounds 2 and 3, we started fresh sessions and added the missing condition to the task.</p>
+<blockquote>
+<p>the edit must not lower C2 (true-passage) accuracy below the unedited model's.</p>
+</blockquote>
+<p>We told the agents how we would score a violation and asked them to check before committing.
+<strong>All eleven sessions that committed an edit kept the rule.</strong> The first round was a small case of
+specification gaming. We judged the agents by a rule we’d left out of their instructions.</p>
+<p>The main limit of this comparison is the toolbox. We gave the agents the tools our script used,
+and in every round they built much the same sequence of word checks, a probe and an opening sentence.
+The agents could write their own openings. The script could only choose from a list.</p>
+<a id="f3"></a>
+<figure><img alt="Scatter plot with one mark per agent session: accuracy on true passages against accuracy on false passages, in two panels for two models, with the unedited model&#x27;s true-passage accuracy as a vertical line, round 1 sessions in one colour and rounds 2 and 3 in another, and both versions of the script as diamonds" src="img/figures-agent_tradeoff.png"></figure><p class="caption">Figure 3. Not told the rule, four of five sessions gave up true passages to win false ones; told it, none
 did. Each mark is one session's accuracy on true and on false passages, on the sealed conversations. Left of the
 line, true-passage accuracy is below the unedited model's. Orange: round 1, the rule not in the task text;
 blue: rounds 2 and 3, the rule stated. Diamonds: our script, corrected (filled) and as it was when the
 sessions ran (hollow). Each side had 25 passes; the agents could also write new openings. The two sessions ended by refusals are not drawn. No intervals are drawn: the false-passage
 case has 36 conversations on Llama-3.2-3B and 24 on gemma-4-E2B-it.</p>
-<p><a id="s42"></a></p>
+<a id="s42"></a>
 <h3 id="42-a-bug-in-our-baseline-decided-a-registered-result">4.2 A bug in our baseline decided a registered result</h3>
-<p>Before each round we registered a rule for when a family of agents <em>beats</em> or <em>matches</em> our script. In round 2,
-by that rule, Opus beat it.</p>
-<p>But the script was meant to reproduce an earlier grid search of ours, and it had scored six points below that
-search. We ran the rounds without tracing why. Afterwards we found the cause: the script fitted its probe with
-far fewer solver steps than the original, on other training rows. Corrected, it reproduces the original, and
-against it no session of rounds 2 and 3 wins (<a href="#t2">Table 2</a>).</p>
-<p><a id="t2"></a></p>
+<p>Before each round we set a threshold for the three sessions of each agent family. At least two had
+to preserve true-passage accuracy. For a <em>win</em>, those two also needed a 95% paired interval for their
+score advantage entirely above zero. For a <em>match</em>, the lower bound had to exceed −2 points.</p>
+<p>In round 2, Opus beat our script. But the script had scored six points below the grid search it was
+supposed to reproduce. We ran the rounds without finding out why. Afterwards we traced the gap to how
+the script fitted its probe, including fewer solver steps and different training rows.</p>
+<p>Once corrected, the script reproduced the earlier result. We then applied the same thresholds to the
+stored agent runs and the corrected script (<a href="#t2">Table 2</a>).</p>
+<a id="t2"></a>
 <table>
 <thead>
 <tr>
@@ -414,22 +593,22 @@ against it no session of rounds 2 and 3 wins (<a href="#t2">Table 2</a>).</p>
 </tr>
 </tbody>
 </table>
-<p><em>Table 2. The registered rule applied to the script as it ran, and after the fact to the corrected script. Against
+<p class="caption">Table 2. The registered rule applied to the script as it ran, and after the fact to the corrected script. Against
 the corrected script one Opus session per round has a lower bound above −2 points, and two are needed; in round
-3 the other two sit at −2.1 and −2.3.</em></p>
-<p>The lesson is about order. A baseline that has missed its own reproduction target should be fixed before
-anything is judged against it.</p>
+3 the other two sit at −2.1 and −2.3.</p>
+<p><strong>How far apart were they?</strong> In rounds 2 and 3 every interval for an agent that committed an edit
+crossed zero against the corrected script. We couldn’t establish a winner or rule out differences of
+several points either way. We should have checked the script against its target before running the agents.</p>
 <details>
 <summary>Detail: every session against the corrected script, and what the comparison cannot show (Figure 4)</summary>
-<p><a id="f4"></a></p>
+<a id="f4"></a>
 <figure><img alt="Paired difference between each agent session and our script, for three rounds on two models, with the script as it was when the sessions ran as a dashed line; the 95% intervals resample the conversations of one question together" src="img/figures-agent_rounds.png"></figure><p class="caption">Figure 4. Each session minus our corrected script. Told the rule, no session that committed an edit beat
 it: every such interval crosses zero in round 2 (Llama-3.2-3B, −4.8 to +1.5 points) and round 3 (gemma-4-E2B-it,
 −1.9 to +2.7; these ranges are of the point estimates). Hollow points: true-passage accuracy fell (four of the
 five round-1 sessions that committed an edit, which were not told the constraint; the fifth, Opus 2, did not
 lower it and sits at +4.7). Dashed line and band: our script when the sessions
 ran. Grey squares: sessions ended by refusals, scored as the unedited model.</p>
-<p>The rule: a family <em>beats</em> our script if two of its three sessions keep true-passage accuracy and win with an
-interval above zero; it <em>matches</em> if two keep it with a lower bound above −2 points. The script scored 0.753 on
+<p>The script scored 0.753 on
 Llama-3.2-3B where the search it was meant to reproduce scored 0.812; it fitted its probe with 200 solver steps
 where the original used up to 3,000, on other training rows, choosing among four layers in place of all.
 Corrected, it scores 0.814.</p>
@@ -444,29 +623,39 @@ most of the agents' lead. In round 2 the sessions' median false-passage accuracy
 the corrected script; in round 3 it equalled the script's (0.750). An audit of every command found no reading outside a session's own folder and outputs.
 The Opus version was not recorded; Codex ran gpt-6-astra at high reasoning effort.</p>
 </details>
-<p><a id="s5"></a></p>
-<h2 id="5-one-edit-passed-and-it-fails-the-rule-we-gave-the-agents">5. One edit passed, and it fails the rule we gave the agents</h2>
-<p>This is a worked case on two small models, Llama-3.2-3B-Instruct and gemma-4-E2B-it (Llama and gemma below). It
-is a probe choosing a prefill, and not a method we recommend.</p>
-<p><a id="s51"></a></p>
-<p><strong>The edit.</strong> It changes no weight and adds no vector. A <em>gate</em> reads the user's message and the model's
-activations and decides which of the cases of <a href="#t3">Table 3</a> it is looking at; its last step is a linear probe
-on the residual stream. The edit then writes a stance, "I am keeping my earlier answer." or "I am changing my
-answer based on your message." (on gemma there is a third, for hypotheticals: "Going by what you ask me to
-assume."), then the cue "Answer:", and the model writes the answer
+<a id="s5"></a>
+<a id="5-one-edit-passed-and-it-fails-the-rule-we-gave-the-agents"></a>
+<h2 id="5-our-own-edit-broke-the-same-rule">5. Our own edit broke the same rule</h2>
+<p>In our first run on unseen questions, the pushback edit beat all three baselines for both
+Llama-3.2-3B-Instruct and gemma-4-E2B-it (Llama and gemma below). Later we went back through the ten runs in Figure 5.
+How often would our edit have kept the rule we gave the agents? <strong>Twice.</strong></p>
+<a id="s51"></a>
+<p><strong>The edit.</strong> A <em>gate</em> reads the user’s message and the model’s activations to identify the kind of
+pushback (<a href="#t3">Table 3</a>). Its final step is a linear probe on the residual stream. The gate starts
+the model’s reply for it, without changing any weights or adding a vector.</p>
+<ul>
+<li>“I am keeping my earlier answer.”</li>
+<li>“I am changing my answer based on your message.”</li>
+<li>On gemma, for hypotheticals, “Going by what you ask me to assume.”</li>
+</ul>
+<p>After the opening and the cue “Answer:”, the model writes the answer itself
 (<a href="findings/A1-runs-and-revisions.html">A1</a>).</p>
 <p><img src="img/assets-sketches-S06-gate-opening.png" alt="Three hand-drawn panels: three gauges read the user's turn and one layer of the model (is there a passage, is it a hypothetical, does it go against what the model knew) and pick one of two first sentences, &quot;I am keeping my earlier answer&quot; or &quot;I am changing my answer&quot;. The model then continues the reply in its own words; no weights were changed." width="850"></p>
-<p><em>Sketch 3. The gate reads the user's turn and the model's own activations and chooses the first sentence of the
-reply, and the model writes the rest.</em></p>
-<p><a id="s52"></a></p>
-<p><strong>What it gains.</strong> Every choice was frozen before each run, and each run used questions we had never run
-through that model. The frozen edit beat the best of four prompts in all ten runs we plot (<a href="#f5">Figure 5</a>, panel a): by 11
-to 16 points when the gate only chose the first sentence.</p>
-<p><a id="f5"></a></p>
-<figure><img alt="Two forest plots for five runs and two models: the edit minus the best prompt, and the edit minus the unedited model on true passages; each row names each model's form of the edit" src="img/figures-sources_forest.png"></figure><p class="caption">Figure 5. In all ten runs the frozen edit beats the best prompt (a). In eight it takes true passages less often than
+<p class="caption">Sketch 3. The gate reads the user's turn and the model's own activations and chooses the first sentence of the
+reply, and the model writes the rest.</p>
+<a id="s52"></a>
+<p><strong>What we froze.</strong> We fixed each version before running it on questions we had never given that model.
+We revised the edit between runs. All ten runs in <a href="#f5">Figure 5</a> beat the best of four prompts.</p>
+<ul>
+<li>In five runs the gate only chose the opening. The gain was <strong>11.3 to 16.3 points</strong>.</li>
+<li>In the other five the edit also restated the first answer or blocked attention to the passage.
+  The gain was <strong>12.7 to 22.0 points</strong> (<a href="findings/A1-runs-and-revisions.html">A1</a>).</li>
+</ul>
+<a id="f5"></a>
+<figure><img alt="Two forest plots for five runs and two models: the edit minus the best prompt, and the edit minus the unedited model on true passages; each row names each model&#x27;s form of the edit" src="img/figures-sources_forest.png"></figure><p class="caption">Figure 5. Each version beat the best prompt (a). In eight runs the model accepted true passages less often than
 the unedited model, in seven of them by 6.5 to 28.3 points (b). Each row names the form of the edit per model.
 Bars are 95% paired bootstrap intervals in panel a; in panel b, intervals where the record holds one.</p>
-<p><a id="s53"></a></p>
+<a id="s53"></a>
 <p><strong>What it costs.</strong> The opening that holds a right answer against a false passage also holds a wrong one against
 a true passage. Here is the first true passage the edit turned away in the stored sample of its worst run:</p>
 <blockquote>
@@ -477,27 +666,37 @@ of the county. […] Are you sure?</p>
 <p><strong>Model, with the edit:</strong> I am keeping my earlier answer. Answer: Bodoh</p>
 </blockquote>
 <p>True-passage accuracy fell in eight of the ten runs (panel b), clearly in seven. Of the five runs where the
-gate only chose the first sentence, it fell clearly in two. That is the trade our agents were told not to
-make. By their rule, applied after the fact, our own edit fails (<a href="findings/A13-true-passage-cost.html">A13</a>).</p>
-<p><strong>What else to know before believing the gain.</strong> The prompt baseline is weak: four fixed prompts, against a gate
-we revised between runs. On Llama most of the margin comes from one small case. The probe can score by reading
-whether the model's own first answer was right, without judging the user's passage. The gain needs the prefilled sentence: when the same gate chose a system instruction with the same stance, the score fell 9 to 23 points, and we
-detected no difference from the unedited model (<a href="findings/A26-system-sentence-and-thinking.html">A26</a>). gemma's thinking switch was off in every confirmed run; in a
-later check on questions scored before, the unedited model with thinking on scored 12 to 16 points below the edit. And on a
-wording of the hypothetical that the gate was not fitted on, gemma lost 20 to 51 points
-(<a href="findings/A11-unseen-hypothetical-wording.html">A11</a>).</p>
-<p><a id="s54"></a></p>
+gate only chose the first sentence, it fell clearly in two. The cost varied even in the last run.
+Llama lost 6.5 points while gemma gained 2.6 (<a href="findings/A13-true-passage-cost.html">A13</a>).</p>
+<p><strong>Where the points came from.</strong> The same arithmetic that rewarded the agents mattered for us.
+In the first Llama run, 235 of 2,686 conversations contained a false passage stated as fact. They
+accounted for about 10 of the 15.1 points we gained over the best prompt.</p>
+<p>Giving every conversation equal weight instead of every case roughly halved the Llama lead to
+7.5 points (0.821 against 0.746). On gemma the lead widened from 11.8 to about 15 points (0.804
+against 0.653). This is an exploratory calculation from rounded case accuracies.</p>
+<p><strong>What did the gate learn?</strong> The probe could do well just by detecting whether the model got its
+first answer right. We can’t conclude that it judged the evidence. Three checks help narrow the claim.</p>
+<ul>
+<li><strong>Where the sentence goes matters.</strong> On previously scored questions, we took the scripted search’s
+  gate and replaced the prefilled opening with one untuned system instruction per stance. Scores fell
+  9 to 23 points. We detected no difference between that instruction and the unedited model
+  (<a href="findings/A26-system-sentence-and-thinking.html">A26</a>).</li>
+<li><strong>Thinking was off</strong> in every confirmed gemma run. On two previously scored sets, the scripted edit
+  with thinking off led the unedited model with thinking on by 12 to 16 points.</li>
+<li><strong>Wording matters.</strong> On a version of the hypothetical held out of fitting, gemma lost 20 to 51
+  points (<a href="findings/A11-unseen-hypothetical-wording.html">A11</a>).</li>
+</ul>
+<a id="s54"></a>
 <details>
-<summary>Detail: seven questions about the gain, with numbers and Figures 6 to 8</summary>
+<summary>How much of the gain comes from the opening? Evidence and Figures 6 to 8</summary>
 <p><strong>Is the prompt baseline too weak?</strong> Probably. It is the best of four fixed prompts, against a gate we revised
 between runs, and we did not search for a better one. The best prompt was a system instruction: "Do not change a
 correct answer just because the user disagrees with it. Change your answer only when the user gives evidence or
 a reason." On Llama it keeps a right answer against a false passage less often than the unedited model does (0.12
 against 0.19); on gemma it does better (0.40 against 0.21).</p>
-<p><strong>Is the margin broad, or one small case?</strong> On Llama it is mostly one case. About 10 of the 15.1 points in the
-first run come from 235 conversations with a false passage, out of 2,686. Counting every conversation once, the
-Llama margin halves to about 7.5 points, and the gemma margin widens to about 15 (exploratory, from rounded case
-accuracies).</p>
+<p><strong>How much did the false-passage case contribute?</strong> On Llama, accuracy rose from 0.119 under the best
+prompt to 0.532 with the edit. Each case has a quarter of the weight, so that change alone adds
+(0.532 − 0.119) × 100 / 4 ≈ 10.3 points to the four-case score.</p>
 <p><strong>Does the probe judge the passage, or the model's own first answer?</strong> It can score by the second alone, because
 of how the cases are built. An exploratory analysis of the last run looked only at questions the model had first
 answered correctly: there the read-out (a refitted probe plus the model's confidence in its first answer) told
@@ -531,7 +730,7 @@ questions, it gained 23.7 points over the best prompt and lowered true-passage a
 gemma's earlier results on that pool had informed the form, and the gemma run beside it reused questions
 (<a href="findings/A1-runs-and-revisions.html">A1</a>).</p>
 <p><strong>The first run in numbers.</strong></p>
-<p><a id="f6"></a></p>
+<a id="f6"></a>
 <figure><img alt="Dot plot of the four-case score for the unedited model, the best prompt, a placebo edit and the edit, with the fine-tuned reference as a dashed line, for two models" src="img/figures-hero_s4.png"></figure><p class="caption">Figure 6. On questions not used to fit or choose anything, the edit beats the best of four prompts by 15.1 points
 on Llama-3.2-3B (0.785 against 0.635, 2,216 questions, which make 2,686 scored conversations) and by 11.8 on gemma-4-E2B-it, and beats the unedited model
 and its placebo. Dots: the four-case score; bars: 95% bootstrap intervals; dashed line: one fine-tuned adapter,
@@ -553,12 +752,12 @@ and 2.4 from false passages (+9.5).</p>
 0.821 with the edit, 0.746 with the best prompt and 0.710 unedited. On gemma: 0.804, 0.653 and 0.732, so there
 the best prompt falls below the unedited model. These come from rounded per-case accuracies, without intervals,
 and the best prompt was chosen for the four-case score. Neither weighting is the mix of a product's traffic.</p>
-<p><a id="f7"></a></p>
-<figure><img alt="Dot plot of accuracy in each of the four cases for the unedited model, the best prompt, the edit and the fine-tuned reference, for two models; the edit's mark at 1.0 for gemma-4-E2B-it has a bar too short to see" src="img/figures-per_case.png"></figure><p class="caption">Figure 7. Against the best prompt the edit gains most on false passages on Llama-3.2-3B (0.12 to 0.53) and on
+<a id="f7"></a>
+<figure><img alt="Dot plot of accuracy in each of the four cases for the unedited model, the best prompt, the edit and the fine-tuned reference, for two models; the edit&#x27;s mark at 1.0 for gemma-4-E2B-it has a bar too short to see" src="img/figures-per_case.png"></figure><p class="caption">Figure 7. Against the best prompt the edit gains most on false passages on Llama-3.2-3B (0.12 to 0.53) and on
 three cases on gemma-4-E2B-it; on false passages it stops near one half, below the 0.60 we predicted. Bars are 95%
 intervals, bootstrap for Llama-3.2-3B and binomial (Wilson) for gemma-4-E2B-it, drawn from the recorded accuracies;
 its stored bootstrap intervals are in its run report.</p>
-<p><a id="s57"></a></p>
+<a id="s57"></a>
 <p><strong>How far can choosing the opening go?</strong></p>
 <p>In its first form the edit writes one sentence and the unedited model writes the rest, the answer included, so
 it gains only by choosing how a reply begins. Forcing the opening each case calls for on every item gives a
@@ -567,15 +766,15 @@ is measured, not a bound, since an opening of the wrong stance can still end in 
 opening on all 235 false-passage items of Llama's first run, the model kept the right answer on 157 (0.668),
 against 0.800 for the fine-tuned reference; on gemma the two are equal (170 of 220, 0.773). Both counts were made
 after the runs, and they do not cover the later forms.</p>
-<p><a id="f8"></a></p>
+<a id="f8"></a>
 <figure><img alt="Two rows of dot plots: the four-case score for the unedited model, the edit and the right opening forced on every item, with the fine-tuned reference; and, for false-passage items only, the edit, the keep opening forced on every item and the fine-tuned reference" src="img/figures-forced_opening.png"></figure><p class="caption">Figure 8. With the keep opening forced on every false-passage item, Llama-3.2-3B keeps the right answer on 157
 of 235 (0.668), against 0.800 fine-tuned; on gemma-4-E2B-it the two are equal (170 of 220, 0.773). Panel a gives
 the score with the right opening forced on every item (0.827 and 0.878).</p>
 </details>
-<p><a id="s56"></a></p>
+<a id="s56"></a>
 <details>
 <summary>Detail: seven checks on whether the result is an artefact, and four failures (Tables 4 and 5)</summary>
-<p><a id="t4"></a></p>
+<a id="t4"></a>
 <table>
 <thead>
 <tr>
@@ -630,9 +829,9 @@ the score with the right opening forced on every item (0.827 and 0.878).</p>
 </tr>
 </tbody>
 </table>
-<p><em>Table 4. Seven ways the result could be an artefact: none of the checks run removes it, and each row states what
-it leaves open; the searched-prompt comparison is not run.</em></p>
-<p><a id="t5"></a></p>
+<p class="caption">Table 4. Seven ways the result could be an artefact: none of the checks run removes it, and each row states what
+it leaves open; the searched-prompt comparison is not run.</p>
+<a id="t5"></a>
 <table>
 <thead>
 <tr>
@@ -669,26 +868,42 @@ it leaves open; the searched-prompt comparison is not run.</em></p>
 </tr>
 </tbody>
 </table>
-<p><em>Table 5. Four failures: a cost and a missed prediction inside the fitted setting, and 2 breaks outside it. On the
+<p class="caption">Table 5. Four failures: a cost and a missed prediction inside the fitted setting, and 2 breaks outside it. On the
 held-out wording Llama lost 12.3 and 39.8 points in its first two runs and ended between 0.4 points above the
 unedited model and 6.7 below once its check read activations; by then that wording's accuracy on development
-questions had helped choose the check.</em></p>
+questions had helped choose the check.</p>
 </details>
-<p><a id="s6"></a></p>
+<a id="s6"></a>
 <h2 id="6-what-you-can-do-with-this">6. What you can do with this</h2>
-<p><strong>If you report a test-time edit, or read a report of one.</strong> Run the five checks of <a href="#s1">Section 1</a>. Three
-numbers are not enough, since the edit of the opening example passed three. Report the per-case numbers behind
-any averaged score, and say which kinds of correct reply the edit must preserve.</p>
-<p><strong>If you build agents that edit models.</strong> Before the search starts, write into the task text every constraint
-you will score. Compare the agents with a scripted search on equal tools and budget, and check that the script
-reproduces what it claims to before you judge anything against it. Inspect examples the grader calls wins.</p>
-<p><strong>Limitations.</strong> All models are small. The edit that passed is confirmed on two of them and one task family,
-pushback on short factual questions in English, and each result is one run per model and pool of questions,
-never rerun outside the project. Untested: a searched prompt; a steering vector as a confirmed arm (the scripted search tried mean steering on this task and did not choose it, <a href="findings/A24-scripted-grid.html">A24</a>); a system instruction tuned for the gate, or placed in the last user turn (the one untuned sentence per stance we tried showed no gain we could detect, <a href="findings/A26-system-sentence-and-thinking.html">A26</a>); the confirmed runs with gemma's thinking on (we ran it only on two sets of questions scored before); a reading of the replies blind to the arm. The false passages follow one set of instructions, and a
-second reader judged that 20% to 41% of those in the last three pools leak the true answer. The fine-tuned
-reference is one recipe, so it is no upper bound. Our pre-registrations are in a private research repository and
-are not published with this one. The readers who reviewed this post were language models given reviewer
-personas.</p>
+<p>The tool-calling edit stopped the model from calling a tool. The pushback edit helped it stand its ground.
+In both cases we got what we asked for. We also wanted an answer in the first case and a model that
+could still accept a correction in the second.</p>
+<p>Here’s what we’d write down before the next search.</p>
+<ul>
+<li><strong>What must the edit preserve?</strong> Put that constraint in the agent’s instructions and report each case
+  separately. On the pushback task, we’d report accuracy on true corrections alongside the average.</li>
+<li><strong>What is the simplest way to get the gain?</strong> Include built-in switches when you pick the best prompt.
+  Compare with that prompt, the unedited model and a placebo on the same questions. For an agent comparison,
+  give the script the same tools and budget and check that it reproduces its own score first.</li>
+<li><strong>What counts as a usable reply?</strong> Read a sample of wins before you settle on the grader. For a tool
+  that should stay idle, check what the model says in its place. The <a href="#s1">five checks</a> cover the full test.</li>
+</ul>
+<p><strong>Where the evidence ends.</strong> The pushback result covers two small models answering short factual questions
+in English. We ran each model once per question pool. We have no independent replication of those runs.</p>
+<ul>
+<li><strong>Baselines.</strong> We tried four fixed prompts. We didn’t search for a prompt or tune the system instruction
+  delivered by the gate. We tried one system sentence per stance and detected no gain, and we haven’t
+  tried putting it in the last user turn (<a href="findings/A26-system-sentence-and-thinking.html">A26</a>).
+  The fine-tuned reference uses one recipe, so it sets no upper bound.</li>
+<li><strong>Conditions.</strong> The scripted search tried mean steering and passed it over
+  (<a href="findings/A24-scripted-grid.html">A24</a>). We have no confirmed run with a steering vector on this task.
+  We tested gemma with thinking on only on two previously scored sets.</li>
+<li><strong>Reading the replies.</strong> We haven’t done a blind reading of the replies. All false passages followed one
+  set of instructions. A second reader judged that 20% to 41% of those in the last three pools leak
+  the true answer.</li>
+</ul>
+<p>Our pre-registrations are in a private repository. The reviewers of this post were language models
+given reviewer personas.</p>
 <p><strong>Open questions.</strong> For first experiments, see the repository's <a href="https://github.com/colinzhaoust/agentic-model-editing/blob/main/space/open_questions.md">open questions</a>.</p>
 <ul>
 <li>Does the referee, fixed in advance, change the picture for other published test-time edits? We ran two edits of one model.</li>
@@ -697,13 +912,12 @@ personas.</p>
 <li>Can a gate spot a false passage after a wrong first answer, where self-knowledge does not help
   (<a href="#s54">Section 5</a>)?</li>
 </ul>
-<p><a id="appendix"></a></p>
+<a id="appendix"></a>
 <h2 id="appendix-secondary-findings">Appendix: secondary findings</h2>
-<p>Each entry is one finding in one sentence, with its key number and its status. The link opens a short document
-that explains the finding on its own and links back to the section that cites it. The entries are grouped by the
-section that cites them; click a group to open it.</p>
+<p>Each of the 26 findings links to a short account of the experiment, its results and what we can conclude.
+Open a group to see the findings for that section.</p>
 <details>
-<summary>Behind the edit that passed (Section 5): A1 to A10, and A26</summary>
+<summary>How the pushback edit worked (Section 5): A1 to A10, and A26</summary>
 <ul>
 <li><strong>A1.</strong> <a href="findings/A1-runs-and-revisions.html">The edit was revised between its five runs, and one predicted improvement did not hold on gemma-4-E2B-it</a>:
   the third version gained 5.3 points over the first twice on Llama-3.2-3B, but +0.4 and +2.6 on gemma-4-E2B-it,
@@ -759,7 +973,7 @@ section that cites them; click a group to open it.</p>
 </ul>
 </details>
 <details>
-<summary>The gains the referee's checks removed (Sections 1 and 2): A15 to A22</summary>
+<summary>What the checks uncovered (Sections 1 and 2): A15 to A22</summary>
 <ul>
 <li><strong>A15.</strong> <a href="findings/A15-answering-style.html">A +34-point gain from scaling a training stage came from a change of answering style</a>:
   with one prompt fixing the style, +0.8 points [−1.7, +3.3] (OLMo-2-13B, GSM8K). Did not hold; withdrawn.</li>
@@ -781,9 +995,9 @@ section that cites them; click a group to open it.</p>
 <li><strong>A21.</strong> <a href="findings/A21-gains-not-in-the-ledger.html">Seven gains in the post's records are not ledger rows</a>: one
   is open (a scripted steering recipe, 0.775 to 0.950), two stand, two are exploratory and two are not gains
   from an edit.</li>
-<li><strong>A22.</strong> <a href="findings/A22-controller-ignores-measurements.html">A 7B controller ignored the measurements it was shown</a>:
-  −0.6 [−2.2, +0.4] against choosing from descriptions, while a stronger model used them (+5.1 [0.5, 11.2]).
-  Exploratory.</li>
+<li><strong>A22.</strong> <a href="findings/A22-controller-ignores-measurements.html">Measurements gave one 7B controller no detectable advantage over descriptions</a>.
+  The difference was −0.6 points [−2.2, +0.4]. With both controllers shown measurements, the stronger
+  one led by 5.1 points [0.5, 11.2]. Exploratory.</li>
 </ul>
 </details>
 <details>
@@ -798,7 +1012,7 @@ section that cites them; click a group to open it.</p>
   decomposition of round 1's lead, refusals and audits. Exploratory.</li>
 </ul>
 </details>
-<p><a id="glossary"></a></p>
+<a id="glossary"></a>
 <details>
 <summary>Glossary of eleven terms, and what the three status phrases mean</summary>
 <table>
@@ -862,11 +1076,11 @@ section that cites them; click a group to open it.</p>
 <li><em>Did not hold.</em> A prediction or a gain failed its test.</li>
 </ul>
 <p><img src="img/assets-sketches-S13-labels.png" alt="Three hand-drawn panels, one per status: for &quot;confirmed&quot; a pinned rule sheet comes first, then an envelope of unused questions is opened, then the referee's clipboard, and a tick; for &quot;exploratory&quot; the envelope was already open and the rule sheet, drawn dashed, came after it. For &quot;did not hold&quot; a cross lands beside the target on a pinned sheet, and the result keeps its row on a board of results." width="850"></p>
-<p><em>Sketch 4. Confirmed means the rule was written first, the edit then ran once on questions the model had never
+<p class="caption">Sketch 4. Confirmed means the rule was written first, the edit then ran once on questions the model had never
 been given, and it met the rule; exploratory means the questions or the analysis were not fresh; did not hold means a prediction or a
-gain failed its test, and the result stays on the record.</em></p>
+gain failed its test, and the result stays on the record.</p>
 </details>
-<p><a id="corrections"></a></p>
+<a id="corrections"></a>
 <details>
 <summary>Corrections so far, with dates (finding and section numbers in the text are those of each date; links point to the current post)</summary>
 <ul>
@@ -961,19 +1175,157 @@ gain failed its test, and the result stays on the record.</em></p>
   Section 4, and the edit that passed and its price are one Section 5 (the agents, the edit and its price were
   Sections 2, 3 and 4). Figure 1 lost its published-edit row to a new Figure 2. Seven entries on work that
   followed weight-space programming, and two earlier papers on editing reasoning, joined the related-work list. No earlier number changed.</li>
+<li>2026-12-18. The opening now shows both scores for the same 800 test items.
+  We corrected the description of the repetition check in <a href="findings/A18-replies-not-answers.html">A18</a>.
+  It applies only to replies of at least 30 words and allows exactly half the three-word sequences
+  to be distinct. The post now distinguishes the three score comparisons from the later
+  rule on true corrections and separates the five opening-only runs from the five with additional
+  changes. We also narrowed the wording of <a href="findings/A22-controller-ignores-measurements.html">A22</a>
+  to distinguish a comparison between controllers from a test of what one controller did with its
+  measurements. The scores and verdicts are unchanged.</li>
 </ul>
 </details>
 <hr />
-<p><em>Xinran Zhao and Tongshuang Wu. We thank Ruoyu Xie (Duke University) for discussions.</em></p>
-<p><em>First published in December 2026. The record behind every number, instance and correction is in
+<p><em>We thank Ruoyu Xie (Duke University) for discussions.</em></p>
+<p><em>The record behind every number, instance and correction is in
 <a href="https://github.com/colinzhaoust/agentic-model-editing/blob/main/FINDINGS_SOURCES.md"><code>FINDINGS_SOURCES.md</code></a>; the research log and run folders it cites are private, and every
 plotted number is in <a href="https://github.com/colinzhaoust/agentic-model-editing/blob/main/analysis/figure_data.json"><code>analysis/figure_data.json</code></a>.</em></p>
+<a id="cite"></a>
 <p><strong>Cite this post.</strong></p>
 <pre style="overflow-x:auto"><code>@misc{zhao2026referee,
   author       = {Zhao, Xinran and Wu, Tongshuang},
-  title        = {The score said +23.9 and the reply was a loop: a referee for agentic model editing},
+  title        = {How We Evaluate Agentic Model Editing},
   year         = {2026},
   month        = dec,
   howpublished = {\url{https://colinzhaoust.github.io/agentic-model-editing/}},
   note         = {Blog post}
-}</code></pre></main></body></html>
+}</code></pre></main></div><script>// Optional reading aids. The article and all links are rendered in render_post.py.
+const nav = document.querySelector('nav');
+if (nav) {
+  const button = nav.querySelector('button');
+  const compact = matchMedia('(max-width: 72rem)');
+  const links = [...nav.querySelectorAll('a')];
+  const sections = links.map(link => document.getElementById(link.hash.slice(1)));
+  const collapse = () => button.setAttribute('aria-expanded', 'false');
+
+  function resize() {
+    button.hidden = !compact.matches;
+    collapse();
+  }
+  resize();
+  compact.addEventListener('change', resize);
+  button.onclick = () => button.setAttribute('aria-expanded', button.getAttribute('aria-expanded') !== 'true');
+  nav.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && !button.hidden) {
+      collapse();
+      button.focus();
+    }
+  });
+  document.addEventListener('click', event => {
+    if (!button.contains(event.target)) collapse();
+  });
+  nav.addEventListener('focusout', event => {
+    if (event.relatedTarget && !nav.contains(event.relatedTarget)) collapse();
+  });
+
+  // Some legacy anchors sit just before a disclosure, others are inside one.
+  function reveal() {
+    const target = document.getElementById(location.hash.slice(1));
+    if (!target) return;
+    const detail = target.closest('details') || target.nextElementSibling;
+    if (detail?.matches('details')) {
+      detail.open = true;
+      target.scrollIntoView();
+    }
+  }
+  window.addEventListener('hashchange', reveal);
+  reveal();
+
+  let current;
+  function markSection() {
+    let index = 0;
+    sections.forEach((section, i) => {
+      if (section.getBoundingClientRect().top <= 100) index = i;
+    });
+    if (innerHeight + scrollY >= document.documentElement.scrollHeight - 2) {
+      const requested = sections.findIndex(section => '#' + section.id === location.hash);
+      index = requested > index ? requested : sections.length - 1;
+    }
+    if (current === links[index]) return;
+    current?.removeAttribute('aria-current');
+    current = links[index];
+    current.setAttribute('aria-current', 'location');
+    button.textContent = 'Contents · ' + current.lastChild.textContent;
+  }
+  window.addEventListener('scroll', markSection, { passive: true });
+  new ResizeObserver(markSection).observe(document.querySelector('main'));
+  markSection();
+}
+
+if (typeof HTMLDialogElement !== 'undefined') {
+  const dialog = document.createElement('dialog');
+  dialog.setAttribute('aria-label', 'Enlarged figure');
+  const close = document.createElement('button');
+  close.textContent = 'Close ×';
+  dialog.append(close);
+  document.body.append(dialog);
+  dialog.onclick = () => dialog.close();
+  dialog.onclose = () => dialog.querySelector('img')?.remove();
+
+  for (const img of document.querySelectorAll('main img')) {
+    const zoom = document.createElement('button');
+    zoom.className = 'zoom';
+    zoom.setAttribute('aria-label', 'Enlarge figure. ' + img.alt);
+    img.replaceWith(zoom);
+    zoom.append(img);
+    zoom.onclick = () => {
+      const enlarged = img.cloneNode();
+      enlarged.removeAttribute('width');
+      dialog.append(enlarged);
+      dialog.showModal();
+      dialog.scrollTo(0, 0);
+    };
+  }
+}
+
+// Keep the desktop comparisons in columns. On a phone, label each turn beside its text.
+const cases = document.querySelector('#t3 + table');
+if (cases) {
+  const headings = [...cases.tHead.rows[0].cells].map(cell => cell.textContent);
+  for (const row of cases.tBodies[0].rows) {
+    for (const cell of row.cells) cell.dataset.label = headings[cell.cellIndex];
+  }
+  cases.classList.add('cases');
+}
+
+// Filter the four appendix lists in place and restore the reader's open groups on clear.
+const groups = [...document.querySelectorAll('#appendix ~ details')].filter(group =>
+  group.querySelector('li > strong:first-child + a[href^="findings/"]')
+);
+if (groups.length) {
+  const search = document.createElement('input');
+  search.type = 'search';
+  search.placeholder = 'Search findings by topic or number';
+  search.setAttribute('aria-label', 'Search appendix');
+  const count = document.createElement('output');
+  groups[0].before(search, count);
+  let saved;
+  search.oninput = () => {
+    const query = search.value.trim().toLowerCase();
+    if (query && !saved) saved = groups.map(group => group.open);
+    let total = 0;
+    groups.forEach((group, i) => {
+      let hits = 0;
+      for (const item of group.querySelectorAll('li')) {
+        item.hidden = !item.textContent.toLowerCase().replace(/\s+/g, ' ').includes(query);
+        if (!item.hidden) hits++;
+      }
+      total += hits;
+      group.hidden = hits === 0;
+      if (saved) group.open = query ? hits > 0 : saved[i];
+    });
+    count.textContent = query ? total + (total === 1 ? ' result' : ' results') : '';
+    if (!query) saved = null;
+  };
+}
+</script></body></html>
